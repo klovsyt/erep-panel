@@ -101,7 +101,38 @@ app.post("/api/worker/tasks/:id/report", (req, res) => {
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
+// Tek bir emri iptal et
+app.post("/api/tasks/:id/cancel", (req, res) => {
+  const task = tasks.find((t) => String(t.id) === String(req.params.id));
+  if (!task) {
+    return res.status(404).json({ ok: false, error: "Emir bulunamadı." });
+  }
+  if (["succeeded", "failed", "cancelled"].includes(task.status)) {
+    return res.status(400).json({ ok: false, error: "Bu emir zaten sonlanmış." });
+  }
+  task.status = "cancelled";
+  task.message = "İptal edildi";
+  task.updatedAt = new Date().toISOString();
+  return res.json({ ok: true, task });
+});
 
+// Tek bir emri sil
+app.delete("/api/tasks/:id", (req, res) => {
+  const index = tasks.findIndex((t) => String(t.id) === String(req.params.id));
+  if (index === -1) {
+    return res.status(404).json({ ok: false, error: "Emir bulunamadı." });
+  }
+  tasks.splice(index, 1);
+  return res.json({ ok: true });
+});
+
+// Geçmiş emirleri toplu sil
+app.post("/api/tasks/clear-history", (req, res) => {
+  const active = tasks.filter((t) => t.status === "pending" || t.status === "running");
+  tasks.length = 0;
+  tasks.push(...active);
+  return res.json({ ok: true });
+});
 app.listen(PORT, () => {
   console.log(`Panel sunucusu çalışıyor: http://localhost:${PORT}`);
 });
