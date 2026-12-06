@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Erep Savaş Kontrol Paneli</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
     .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
     h1, h2 { margin-top: 0; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .card-header h2 { margin: 0; }
     .row { margin-bottom: 14px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; }
     input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
@@ -15,14 +17,23 @@
     .boosters label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     button { background: #1d6fd6; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558ad; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 5px; font-weight: bold; }
+    .btn-cancel { background: #e08e0b; color: #fff; margin-right: 6px; }
+    .btn-cancel:hover { background: #c27803; }
+    .btn-delete { background: #c82333; color: #fff; }
+    .btn-delete:hover { background: #a71d2a; }
+    .btn-clear { background: #5c636a; color: #fff; padding: 8px 14px; font-size: 13px; }
+    .btn-clear:hover { background: #464b50; }
+    .actions { white-space: nowrap; }
     .info { font-size: 13px; color: #555; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid #eee; padding: 10px 8px; text-align: left; }
-    .badge { padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; display: inline-block; }
     .pending { background: #fff3cd; color: #856404; }
     .running { background: #cce5ff; color: #004085; }
     .succeeded { background: #d4edda; color: #155724; }
     .failed { background: #f8d7da; color: #721c24; }
+    .cancelled { background: #e2e3e5; color: #383d41; }
   </style>
 </head>
 <body>
@@ -82,7 +93,10 @@
   </div>
 
   <div class="card">
-    <h2>Gönderilen Emirler</h2>
+    <div class="card-header">
+      <h2>Gönderilen Emirler</h2>
+      <button type="button" class="btn-clear" onclick="clearHistory()">Geçmişi Temizle</button>
+    </div>
     <table>
       <thead>
         <tr>
@@ -92,6 +106,7 @@
           <th>Booster</th>
           <th>Durum</th>
           <th>Açıklama</th>
+          <th>İşlem</th>
         </tr>
       </thead>
       <tbody id="tasksBody"></tbody>
@@ -127,6 +142,52 @@
       loadTasks();
     });
 
+    async function cancelTask(id) {
+      const res = await fetch(`/api/tasks/${encodeURIComponent(id)}/cancel`, {
+        method: "POST"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Emir iptal edilemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    async function deleteTask(id) {
+      const res = await fetch(`/api/tasks/${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Emir silinemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    async function clearHistory() {
+      const res = await fetch("/api/tasks/clear-history", {
+        method: "POST"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Geçmiş temizlenemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    function renderActions(t) {
+      const safeId = String(t.id).replace(/'/g, "\\'");
+      const canCancel = t.status === "pending" || t.status === "running";
+      const cancelHtml = canCancel
+        ? `<button type="button" class="btn-sm btn-cancel" onclick="cancelTask('${safeId}')">İptal Et</button>`
+        : "";
+      const deleteHtml = `<button type="button" class="btn-sm btn-delete" onclick="deleteTask('${safeId}')">Sil</button>`;
+      return `<div class="actions">${cancelHtml}${deleteHtml}</div>`;
+    }
+
     async function loadTasks() {
       const res = await fetch("/api/tasks");
       const data = await res.json();
@@ -138,6 +199,7 @@
           <td>${(t.boosters || []).join(", ") || "-"}</td>
           <td><span class="badge ${t.status}">${t.status}</span></td>
           <td>${t.message || ""}</td>
+          <td>${renderActions(t)}</td>
         </tr>
       `).join("");
     }
