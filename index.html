@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erep Savaş Kontrol Paneli</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; }
+    .row { margin-bottom: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; }
+    input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    .boosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
+    .boosters label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    button { background: #1d6fd6; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1558ad; }
+    .info { font-size: 13px; color: #555; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #eee; padding: 10px 8px; text-align: left; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .pending { background: #fff3cd; color: #856404; }
+    .running { background: #cce5ff; color: #004085; }
+    .succeeded { background: #d4edda; color: #155724; }
+    .failed { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Savaş Emri Paneli</h1>
+    <form id="taskForm">
+      <div class="row">
+        <label for="battleUrl">Savaş Linki</label>
+        <input type="text" id="battleUrl" placeholder="https://www.erepublik.com/en/military/battlefield/12345" required />
+      </div>
+
+      <div class="row">
+        <label for="side">Taraf</label>
+        <select id="side">
+          <option value="invader">Invader</option>
+          <option value="defender">Defender</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="front">Cephe</label>
+        <select id="front">
+          <option value="ground">Ground (Otomatik Q7 Silah)</option>
+          <option value="air">Air (Otomatik Silahsız)</option>
+        </select>
+        <div class="info">Cephe Ground seçilirse Q7 silah, Air seçilirse silahsız ayarlanır.</div>
+      </div>
+
+      <div class="row">
+        <label for="energyMode">Enerji</label>
+        <select id="energyMode">
+          <option value="all_energy">Hesabın Tüm Enerjisini Seç</option>
+          <option value="max">Max</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Booster Seçimi</label>
+        <div class="boosters" id="boosterList">
+          <label><input type="checkbox" value="damage" /> Ground Damage (damage)</label>
+          <label><input type="checkbox" value="air_damage" /> Air Damage (air_damage)</label>
+          <label><input type="checkbox" value="hunger" /> Hunger / Food (hunger)</label>
+          <label><input type="checkbox" value="damage_100" /> Damage 100 (damage_100)</label>
+          <label><input type="checkbox" value="air_damage_100" /> Air Damage 100 (air_damage_100)</label>
+          <label><input type="checkbox" value="special" /> Special / Diğer (special)</label>
+        </div>
+        <div class="info">İstersen index.html içindeki booster listesine yenilerini kolayca ekleyebilirsin.</div>
+      </div>
+
+      <div class="row">
+        <label for="account">Hedef Hesap Etiketi (İsteğe Bağlı)</label>
+        <input type="text" id="account" placeholder="Boş bırakırsan tüm hesaplar alır (ör: hesap1)" />
+      </div>
+
+      <button type="submit">Emir Gönder</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Gönderilen Emirler</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Savaş ID</th>
+          <th>Taraf / Cephe</th>
+          <th>Enerji / Silah</th>
+          <th>Booster</th>
+          <th>Durum</th>
+          <th>Açıklama</th>
+        </tr>
+      </thead>
+      <tbody id="tasksBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("taskForm");
+    const tasksBody = document.getElementById("tasksBody");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boosters = [...document.querySelectorAll("#boosterList input:checked")].map((el) => el.value);
+      const body = {
+        battleUrl: document.getElementById("battleUrl").value,
+        side: document.getElementById("side").value,
+        front: document.getElementById("front").value,
+        energyMode: document.getElementById("energyMode").value,
+        boosters,
+        account: document.getElementById("account").value
+      };
+
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Hata oluştu");
+        return;
+      }
+      loadTasks();
+    });
+
+    async function loadTasks() {
+      const res = await fetch("/api/tasks");
+      const data = await res.json();
+      tasksBody.innerHTML = (data.tasks || []).map((t) => `
+        <tr>
+          <td>${t.battleId}</td>
+          <td>${t.side} / ${t.front}</td>
+          <td>${t.energyMode} / ${t.weapon}</td>
+          <td>${(t.boosters || []).join(", ") || "-"}</td>
+          <td><span class="badge ${t.status}">${t.status}</span></td>
+          <td>${t.message || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    loadTasks();
+    setInterval(loadTasks, 3000);
+  </script>
+</body>
+</html>
