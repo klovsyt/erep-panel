@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Erep Savaş Kontrol Paneli</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 30px auto; padding: 0 16px; background: #f4f6f9; color: #222; }
     .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
     h1, h2 { margin-top: 0; }
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -21,8 +21,9 @@
     .boosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
     .boosters label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     .accounts-box { background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
-    .select-all-row { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e5e5e5; }
+    .select-all-row { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e5e5e5; display: flex; justify-content: space-between; align-items: center; }
     .select-all-row label { font-weight: bold; display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: #1d6fd6; }
+    .selected-count { font-size: 12px; color: #555; font-weight: bold; }
     .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
     .accounts-grid label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     button { background: #1d6fd6; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
@@ -154,10 +155,11 @@
       </div>
 
       <div class="row">
-        <label>Hedef Hesap Etiketi</label>
+        <label>Hedef Hesap Etiketi (9 Hesap)</label>
         <div class="accounts-box" id="accountSelectionBox">
           <div class="select-all-row">
             <label><input type="checkbox" id="selectAllAccounts" /> Tüm hesapları seç</label>
+            <span class="selected-count" id="selectedAccountsCount">0 / 9 seçili</span>
           </div>
           <div class="accounts-grid" id="accountCheckboxes">
             <label><input type="checkbox" class="account-cb" value="Mamado" /> Mamado</label>
@@ -168,10 +170,10 @@
             <label><input type="checkbox" class="account-cb" value="Carter" /> Carter</label>
             <label><input type="checkbox" class="account-cb" value="Asfaloth" /> Asfaloth</label>
             <label><input type="checkbox" class="account-cb" value="Serhat" /> Serhat</label>
-            <label><input type="checkbox" class="account-cb" value="Lorekoviç" /> Lovrekoviç</label>
+            <label><input type="checkbox" class="account-cb" value="Lorekoviç" /> Lorekoviç</label>
           </div>
         </div>
-        <div class="info">Hiçbir kutuyu seçmezsen tüm aktif hesaplar emri alır; seçersen yalnız işaretlenen hesap etiketleri çalışır.</div>
+        <div class="info">Seçtiğin her hesap için ayrı emir satırı oluşturulur; tüm hesaplar aynı anda kendi emrini alır.</div>
       </div>
 
       <button type="submit">Emir Gönder</button>
@@ -187,6 +189,7 @@
       <thead>
         <tr>
           <th>Savaş ID</th>
+          <th>Hesap</th>
           <th>Taraf / Cephe</th>
           <th>Enerji / Silah</th>
           <th>Booster</th>
@@ -204,19 +207,27 @@
     const tasksBody = document.getElementById("tasksBody");
     const selectAllAccountsCb = document.getElementById("selectAllAccounts");
     const accountCheckboxes = [...document.querySelectorAll(".account-cb")];
+    const selectedAccountsCount = document.getElementById("selectedAccountsCount");
+
+    function updateAccountsUi() {
+      const checkedCount = accountCheckboxes.filter((cb) => cb.checked).length;
+      selectAllAccountsCb.checked = checkedCount === accountCheckboxes.length;
+      selectedAccountsCount.textContent = `${checkedCount} / ${accountCheckboxes.length} seçili`;
+    }
 
     selectAllAccountsCb.addEventListener("change", () => {
       const checked = selectAllAccountsCb.checked;
       accountCheckboxes.forEach((cb) => {
         cb.checked = checked;
       });
+      updateAccountsUi();
     });
 
     accountCheckboxes.forEach((cb) => {
-      cb.addEventListener("change", () => {
-        selectAllAccountsCb.checked = accountCheckboxes.every((item) => item.checked);
-      });
+      cb.addEventListener("change", updateAccountsUi);
     });
+
+    updateAccountsUi();
 
     function getSelectedAccountsValue() {
       const selected = accountCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
@@ -310,6 +321,7 @@
       tasksBody.innerHTML = (data.tasks || []).map((t) => `
         <tr>
           <td>${t.battleId}</td>
+          <td>${t.account || "Genel"}</td>
           <td>${t.side} / ${t.front}</td>
           <td>${t.energyMode} / ${t.weapon}</td>
           <td>${(t.boosters || []).join(", ") || "-"}</td>
