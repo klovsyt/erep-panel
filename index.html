@@ -73,31 +73,38 @@
       <div class="row">
         <label>Booster Seçimi</label>
         <div class="boosters" id="boosterList">
-          <label><input type="checkbox" value="catchup_q30" /> Catchup 1MIN +30% (catchup_q30)</label>
+          <label><input type="checkbox" value="idx:0:catchup_q30" /> Catchup (1MIN +30%)</label>
 
-          <label><input type="checkbox" value="damage_q5" /> Damage 24H/8H/2H +50% (damage_q5)</label>
-          <label><input type="checkbox" value="damage_q10" /> Damage 24H/2H/10MIN +100% (damage_q10)</label>
-          <label><input type="checkbox" value="damage_q15" /> Damage 10MIN +150% (damage_q15)</label>
-          <label><input type="checkbox" value="damage_q20" /> Damage 10MIN +200% (damage_q20)</label>
+          <label><input type="checkbox" value="idx:1:damage_q5" /> Hasar (24H +50%)</label>
+          <label><input type="checkbox" value="idx:2:damage_q5" /> Hasar (8H +50%)</label>
+          <label><input type="checkbox" value="idx:3:damage_q5" /> Hasar (2H +50%)</label>
 
-          <label><input type="checkbox" value="speed_q1" /> Speed 3MIN +x2 (speed_q1)</label>
-          <label><input type="checkbox" value="speed_q2" /> Speed 10MIN +x5 (speed_q2)</label>
+          <label><input type="checkbox" value="idx:4:damage_q10" /> Hasar (24H +100%)</label>
+          <label><input type="checkbox" value="idx:5:damage_q10" /> Hasar (2H +100%)</label>
+          <label><input type="checkbox" value="idx:6:damage_q10" /> Hasar (10MIN +100%)</label>
 
-          <label><input type="checkbox" value="prestige_points_q1" /> Prestige Points 10MIN +1 (prestige_points_q1)</label>
+          <label><input type="checkbox" value="idx:7:damage_q15" /> Hasar (10MIN +150%)</label>
+          <label><input type="checkbox" value="idx:8:damage_q20" /> Hasar (10MIN +200%)</label>
 
-          <label><input type="checkbox" value="deploy_size_q100" /> Deploy Size 10MIN +100% (deploy_size_q100)</label>
-          <label><input type="checkbox" value="deploy_size_q200" /> Deploy Size 20MIN/10MIN +200% (deploy_size_q200)</label>
-          <label><input type="checkbox" value="deploy_size_q500" /> Deploy Size 10MIN +500% (deploy_size_q500)</label>
+          <label><input type="checkbox" value="idx:9:speed_q1" /> Hız (3MIN +x2)</label>
+          <label><input type="checkbox" value="idx:10:speed_q2" /> Hız (10MIN +x5)</label>
 
-          <label><input type="checkbox" value="ground_deploy_influence_q1" /> Ground Influence 10MIN +10% (ground_deploy_influence_q1)</label>
-          <label><input type="checkbox" value="ground_deploy_influence_q2" /> Ground Influence 10MIN +20% (ground_deploy_influence_q2)</label>
-          <label><input type="checkbox" value="ground_deploy_influence_q3" /> Ground Influence 10MIN +30% (ground_deploy_influence_q3)</label>
+          <label><input type="checkbox" value="idx:11:prestige_points_q1" /> Prestige Points (10MIN +1)</label>
 
-          <label><input type="checkbox" value="ground_deploy_rank_points_q1" /> Ground Rank Points 10MIN +10% (ground_deploy_rank_points_q1)</label>
-          <label><input type="checkbox" value="ground_deploy_rank_points_q2" /> Ground Rank Points 10MIN +20% (ground_deploy_rank_points_q2)</label>
-          <label><input type="checkbox" value="ground_deploy_rank_points_q3" /> Ground Rank Points 10MIN +30% (ground_deploy_rank_points_q3)</label>
+          <label><input type="checkbox" value="idx:12:deploy_size_q100" /> Deploy Size (10MIN +100%)</label>
+          <label><input type="checkbox" value="idx:13:deploy_size_q200" /> Deploy Size (20MIN +200%)</label>
+          <label><input type="checkbox" value="idx:14:deploy_size_q200" /> Deploy Size (10MIN +200%)</label>
+          <label><input type="checkbox" value="idx:15:deploy_size_q500" /> Deploy Size (10MIN +500%)</label>
+
+          <label><input type="checkbox" value="idx:16:ground_deploy_influence_q1" /> Etki / Influence (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:17:ground_deploy_influence_q2" /> Etki / Influence (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:18:ground_deploy_influence_q3" /> Etki / Influence (10MIN +30%)</label>
+
+          <label><input type="checkbox" value="idx:19:ground_deploy_rank_points_q1" /> Rank Puanı (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:20:ground_deploy_rank_points_q2" /> Rank Puanı (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:21:ground_deploy_rank_points_q3" /> Rank Puanı (10MIN +30%)</label>
         </div>
-        <div class="info">Sınıf adları doğrudan #booster_list öğelerinden alınmıştır.</div>
+        <div class="info">Her booster çeşidi süre ve etki değerine göre ayrı seçilebilir.</div>
       </div>
 
       <div class="row">
