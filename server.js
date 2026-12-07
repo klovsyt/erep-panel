@@ -8,12 +8,20 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// src klasörünün bir üst dizinindeki public klasörünü hedefle (yoksa mevcut dizindeki public'e bak)
-const parentPublicDir = path.join(__dirname, "..", "public");
-const localPublicDir = path.join(__dirname, "public");
-const activePublicDir = fs.existsSync(parentPublicDir) ? parentPublicDir : localPublicDir;
+const rootIndexPath = path.join(__dirname, "index.html");
+const publicDir = path.join(__dirname, "public");
+const publicIndexPath = path.join(publicDir, "index.html");
 
-app.use(express.static(activePublicDir));
+function resolveIndexHtml() {
+  if (fs.existsSync(rootIndexPath)) return rootIndexPath;
+  if (fs.existsSync(publicIndexPath)) return publicIndexPath;
+  return null;
+}
+
+if (fs.existsSync(publicDir)) {
+  app.use(express.static(publicDir));
+}
+app.use(express.static(__dirname));
 
 const KNOWN_ACCOUNTS = [
   "Mamado",
@@ -213,11 +221,11 @@ app.post("/api/tasks/clear-history", (req, res) => {
 });
 
 app.get("*", (req, res) => {
-  const indexPath = path.join(activePublicDir, "index.html");
-  if (fs.existsSync(indexPath)) {
+  const indexPath = resolveIndexHtml();
+  if (indexPath) {
     res.sendFile(indexPath);
   } else {
-    res.status(404).send("index.html bulunamadı. Lütfen public klasörünü kontrol edin.");
+    res.status(404).send("index.html bulunamadı.");
   }
 });
 
