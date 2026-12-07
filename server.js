@@ -1,12 +1,10 @@
 const express = require("express");
-const cors = require("cors");
 const path = require("path");
 const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -133,12 +131,10 @@ app.get("/api/worker/next", (req, res) => {
       if (t.status !== "pending") return false;
       const taskAccountKey = normalizeKey(t.account);
 
-      // Görev belirli bir hesaba atanmışsa yalnızca o etiket eşleşince ver
       if (taskAccountKey) {
         return workerAccountKey && workerAccountKey === taskAccountKey;
       }
 
-      // Görev hesapsız (genel) ise tüm worker'lara açık
       return true;
     });
 
