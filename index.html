@@ -84,6 +84,7 @@
           </div>
         </div>
 
+        <!-- KARA BOOSTER LİSTESİ -->
         <div class="boosters" id="boosterListGround">
           <label><input type="checkbox" value="idx:0:catchup_q30" /> Catchup (1MIN +30%)</label>
 
@@ -117,13 +118,33 @@
           <label><input type="checkbox" value="idx:21:ground_deploy_rank_points_q3" /> Rank Puanı (10MIN +30%)</label>
         </div>
 
+        <!-- HAVA BOOSTER LİSTESİ -->
         <div class="boosters" id="boosterListAir" style="display:none;">
-          <div class="info" style="grid-column: 1 / -1; margin: 0;">
-            Hava booster listesi henüz eklenmedi. Hava cephesindeki booster sıralamasını çıkardığımızda buraya eklenecek.
-          </div>
+          <label><input type="checkbox" value="idx:0:speed_q1" /> Hız (3MIN +x2)</label>
+          <label><input type="checkbox" value="idx:1:speed_q2" /> Hız (10MIN +x5)</label>
+          <label><input type="checkbox" value="idx:2:prestige_points_q1" /> Prestige Points (10MIN +1)</label>
+
+          <label><input type="checkbox" value="idx:3:air_damage_q2" /> Hava Hasarı (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:4:air_damage_q5" /> Hava Hasarı (10MIN +50%)</label>
+          <label><input type="checkbox" value="idx:5:air_damage_q10" /> Hava Hasarı (10MIN +100%)</label>
+
+          <label><input type="checkbox" value="idx:6:deploy_size_q100" /> Deploy Size (10MIN +100%)</label>
+          <label><input type="checkbox" value="idx:7:deploy_size_q200" /> Deploy Size (20MIN +200%)</label>
+          <label><input type="checkbox" value="idx:8:deploy_size_q200" /> Deploy Size (10MIN +200%)</label>
+          <label><input type="checkbox" value="idx:9:deploy_size_q500" /> Deploy Size (10MIN +500%)</label>
+
+          <label><input type="checkbox" value="idx:10:air_deploy_influence_q1" /> Hava Etki / Influence (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:11:air_deploy_influence_q2" /> Hava Etki / Influence (20MIN +20%)</label>
+          <label><input type="checkbox" value="idx:12:air_deploy_influence_q2" /> Hava Etki / Influence (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:13:air_deploy_influence_q3" /> Hava Etki / Influence (10MIN +30%)</label>
+
+          <label><input type="checkbox" value="idx:14:air_deploy_rank_points_q1" /> Hava Rank Puanı (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:15:air_deploy_rank_points_q2" /> Hava Rank Puanı (20MIN +20%)</label>
+          <label><input type="checkbox" value="idx:16:air_deploy_rank_points_q2" /> Hava Rank Puanı (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:17:air_deploy_rank_points_q3" /> Hava Rank Puanı (10MIN +30%)</label>
         </div>
 
-        <div class="info">Kara veya Hava seçerek ilgili booster listesini görüntüleyebilirsin.</div>
+        <div class="info">Kara veya Hava sekmesine geçerek ilgili booster listesini seçebilirsin.</div>
       </div>
 
       <div class="row">
