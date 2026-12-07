@@ -1,12 +1,19 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+
+// src klasörünün bir üst dizinindeki public klasörünü hedefle (yoksa mevcut dizindeki public'e bak)
+const parentPublicDir = path.join(__dirname, "..", "public");
+const localPublicDir = path.join(__dirname, "public");
+const activePublicDir = fs.existsSync(parentPublicDir) ? parentPublicDir : localPublicDir;
+
+app.use(express.static(activePublicDir));
 
 const KNOWN_ACCOUNTS = [
   "Mamado",
@@ -206,7 +213,12 @@ app.post("/api/tasks/clear-history", (req, res) => {
 });
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  const indexPath = path.join(activePublicDir, "index.html");
+  if (fs.existsSync(indexPath)) {
+    res.sendFile(indexPath);
+  } else {
+    res.status(404).send("index.html bulunamadı. Lütfen public klasörünü kontrol edin.");
+  }
 });
 
 app.listen(PORT, () => {
