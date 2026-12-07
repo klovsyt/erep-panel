@@ -6,6 +6,12 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const TELEGRAM_BOT_TOKEN = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const TELEGRAM_ALLOWED_CHAT_IDS = String(process.env.TELEGRAM_ALLOWED_CHAT_IDS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 app.use(express.json());
 
 const rootIndexPath = path.join(__dirname, "index.html");
@@ -66,11 +72,14 @@ function parseAccountList(accountInput) {
 
 function createSingleTask({ battleId, battleUrl, side, front, energyMode, boosters, account, groupId }) {
   const weapon = front === "air" ? "none" : "q7";
+  const normalizedUrl =
+    normalizeText(battleUrl) || `https://www.erepublik.com/en/military/battlefield/${battleId}`;
+
   return {
     id: crypto.randomUUID(),
     groupId: groupId || null,
     battleId,
-    battleUrl: normalizeText(battleUrl),
+    battleUrl: normalizedUrl,
     side: side === "defender" ? "defender" : "invader",
     front: front === "air" ? "air" : "ground",
     weapon,
@@ -84,16 +93,10 @@ function createSingleTask({ battleId, battleUrl, side, front, energyMode, booste
   };
 }
 
-app.get("/api/tasks", (req, res) => {
-  res.json({ tasks });
-});
-
-app.post("/api/tasks", (req, res) => {
-  const { battleUrl, side, front, energyMode, boosters, account } = req.body || {};
+function enqueueTasks({ battleUrl, side, front, energyMode, boosters, account }) {
   const battleId = parseBattleId(battleUrl);
-
   if (!battleId) {
-    return res.status(400).json({ error: "Geçerli bir savaş linki veya savaş ID girin." });
+    return { error: "Geçerli bir savaş linki veya savaş ID girin." };
   }
 
   const targetAccounts = parseAccountList(account);
@@ -130,11 +133,26 @@ app.post("/api/tasks", (req, res) => {
     createdTasks.push(task);
   }
 
-  return res.status(201).json({
+  return {
     task: createdTasks[0],
     tasks: createdTasks,
     count: createdTasks.length
-  });
+  };
+}
+
+app.get("/api/tasks", (req, res) => {
+  res.json({ tasks });
+});
+
+app.post("/api/tasks", (req, res) => {
+  const { battleUrl, side, front, energyMode, boosters, account } = req.body || {};
+  const result = enqueueTasks({ battleUrl, side, front, energyMode, boosters, account });
+
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  return res.status(201).json(result);
 });
 
 app.get("/api/worker/next", (req, res) => {
@@ -220,6 +238,154 @@ app.post("/api/tasks/clear-history", (req, res) => {
   return res.json({ ok: true, remaining: tasks.length });
 });
 
+// --- Telegram Bot Entegrasyonu ---
+async function sendTelegramMessage(chatId, text) {
+  if (!TELEGRAM_BOT_TOKEN || !chatId) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text })
+    });
+  } catch (err) {
+    console.error("Telegram mesaj gönderme hatası:", err);
+  }
+}
+
+function isChatAuthorized(chatId, fromId) {
+  if (TELEGRAM_ALLOWED_CHAT_IDS.length === 0) return true;
+  const ids = [String(chatId || ""), String(fromId || "")].filter(Boolean);
+  return ids.some((id) => TELEGRAM_ALLOWED_CHAT_IDS.includes(id));
+}
+
+function parseTelegramOrderCommand(text) {
+  // Kullanım: /emir <savaş_id_veya_url> <invader|defender> <air|ground> <max|all> <hesap_veya_all>
+  const clean = normalizeText(text).replace(/^\/emir(@\w+)?\s*/i, "").trim();
+  if (!clean) return null;
+
+  const parts = clean.split(/\s+/);
+  if (parts.length < 4) return null;
+
+  const battleUrl = parts[0];
+  const sideRaw = normalizeKey(parts[1]);
+  const frontRaw = normalizeKey(parts[2]);
+  const energyRaw = normalizeKey(parts[3]);
+  const account = parts.slice(4).join(" ").trim() || "all";
+
+  const side = sideRaw === "defender" || sideRaw === "savunan" ? "defender" : "invader";
+  const front = frontRaw === "air" || frontRaw === "hava" ? "air" : "ground";
+  const energyMode = energyRaw === "max" ? "max" : "all_energy";
+
+  return { battleUrl, side, front, energyMode, account, boosters: [] };
+}
+
+async function handleTelegramMessage(msg) {
+  if (!msg || !msg.text) return;
+  const chatId = msg.chat && msg.chat.id;
+  const fromId = msg.from && msg.from.id;
+  const text = msg.text.trim();
+
+  if (!isChatAuthorized(chatId, fromId)) {
+    await sendTelegramMessage(chatId, `Yetkisiz erişim. Chat ID: ${chatId}`);
+    return;
+  }
+
+  if (/^\/(start|yardim|help)\b/i.test(text)) {
+    await sendTelegramMessage(
+      chatId,
+      [
+        "Erep Savaş Kontrol Botu Hazır!",
+        `Senin Chat ID'n: ${chatId}`,
+        "",
+        "Komutlar:",
+        "/emir <savaş_id> <invader|defender> <air|ground> <max|all> [hesap|all]",
+        "Örnek: /emir 961894 invader air max Mamado",
+        "Örnek (tümü): /emir 961894 defender ground max all",
+        "/durum - Son emirlerin durumunu listeler",
+        "/temizle - Bitmiş emirleri temizler"
+      ].join("\n")
+    );
+    return;
+  }
+
+  if (/^\/durum\b/i.test(text)) {
+    if (tasks.length === 0) {
+      await sendTelegramMessage(chatId, "Kuyrukta veya geçmişte emir bulunmuyor.");
+      return;
+    }
+    const lines = tasks.slice(0, 8).map(
+      (t) => `• #${t.battleId} | ${t.account || "tümü"} | ${t.side}/${t.front} (${t.energyMode}) -> ${t.status} (${t.message})`
+    );
+    await sendTelegramMessage(chatId, "Son Emirler:\n" + lines.join("\n"));
+    return;
+  }
+
+  if (/^\/temizle\b/i.test(text)) {
+    const before = tasks.length;
+    tasks = tasks.filter((t) => t.status === "pending" || t.status === "running");
+    await sendTelegramMessage(chatId, `Geçmiş temizlendi. Silinen: ${before - tasks.length}, Kalan aktif: ${tasks.length}`);
+    return;
+  }
+
+  if (/^\/emir\b/i.test(text)) {
+    const parsed = parseTelegramOrderCommand(text);
+    if (!parsed) {
+      await sendTelegramMessage(
+        chatId,
+        "Format hatalı.\nKullanım: /emir <savaş_id> <invader|defender> <air|ground> <max|all> [hesap|all]"
+      );
+      return;
+    }
+
+    const res = enqueueTasks(parsed);
+    if (res.error) {
+      await sendTelegramMessage(chatId, `Hata: ${res.error}`);
+      return;
+    }
+
+    const accSummary = res.tasks.map((t) => t.account || "tümü").join(", ");
+    await sendTelegramMessage(
+      chatId,
+      `Emir kuyruğa eklendi (${res.count} görev)\nSavaş ID: ${res.task.battleId}\nTaraf/Cephe: ${res.task.side} / ${res.task.front}\nEnerji: ${res.task.energyMode}\nHesap(lar): ${accSummary}`
+    );
+  }
+}
+
+async function startTelegramPolling() {
+  if (!TELEGRAM_BOT_TOKEN) {
+    console.log("TELEGRAM_BOT_TOKEN tanımlı değil; Telegram botu devre dışı.");
+    return;
+  }
+
+  // Webhook tanımlıysa getUpdates çakışmaması için temizle
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteWebhook`);
+  } catch (_) {}
+
+  let offset = 0;
+  console.log("Telegram bot polling başlatıldı.");
+
+  while (true) {
+    try {
+      const resp = await fetch(
+        `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?timeout=25&offset=${offset}`
+      );
+      const data = await resp.json();
+      if (data && data.ok && Array.isArray(data.result)) {
+        for (const update of data.result) {
+          offset = Math.max(offset, Number(update.update_id) + 1);
+          if (update.message) {
+            await handleTelegramMessage(update.message);
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Telegram polling hatası:", err && err.message ? err.message : err);
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
 app.get("*", (req, res) => {
   const indexPath = resolveIndexHtml();
   if (indexPath) {
@@ -231,4 +397,5 @@ app.get("*", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Erep Savaş Kontrol Paneli çalışıyor: http://localhost:${PORT}`);
+  startTelegramPolling();
 });
