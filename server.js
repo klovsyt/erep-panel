@@ -1,138 +1,218 @@
 const express = require("express");
+const cors = require("cors");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, "public")));
+
+const KNOWN_ACCOUNTS = [
+  "Mamado",
+  "Yedek Subay",
+  "Tifonus",
+  "Agabelle",
+  "Muygunol",
+  "Carter",
+  "Asfaloth",
+  "Serhat",
+  "Lorekoviç"
+];
 
 let tasks = [];
 
-function extractBattleId(input) {
-  if (!input) return null;
-  const match = String(input).match(/battlefield\/(\d+)/i);
-  if (match) return match[1];
-  const digitsOnly = String(input).trim();
-  return /^\d+$/.test(digitsOnly) ? digitsOnly : null;
+function normalizeText(val) {
+  return String(val || "").trim();
 }
 
-// Panelden yeni savaş emri oluşturma
-app.post("/api/tasks", (req, res) => {
-  const { battleUrl, side, front, energyMode, boosters, account } = req.body;
-  const battleId = extractBattleId(battleUrl);
+function normalizeKey(val) {
+  return normalizeText(val).toLocaleLowerCase("tr");
+}
 
-  if (!battleId) {
-    return res.status(400).json({ error: "Geçerli bir savaş linki veya ID girilmedi." });
-  }
-  if (!["invader", "defender"].includes(side)) {
-    return res.status(400).json({ error: "Geçersiz taraf seçimi." });
-  }
-  if (!["ground", "air"].includes(front)) {
-    return res.status(400).json({ error: "Geçersiz cephe seçimi." });
-  }
-  if (!["all_energy", "max"].includes(energyMode)) {
-    return res.status(400).json({ error: "Geçersiz enerji seçimi." });
-  }
+function parseBattleId(battleUrl) {
+  const raw = normalizeText(battleUrl);
+  if (/^\d+$/.test(raw)) return raw;
+  const match = raw.match(/\/military\/battlefield\/(\d+)/i) || raw.match(/(\d+)/);
+  return match ? match[1] : null;
+}
 
-  const task = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    battleUrl: String(battleUrl).trim(),
+function parseAccountList(accountInput) {
+  if (Array.isArray(accountInput)) {
+    return [...new Set(accountInput.map(normalizeText).filter(Boolean))];
+  }
+  const str = normalizeText(accountInput);
+  if (!str) return [];
+  if (normalizeKey(str) === "all" || normalizeKey(str) === "tümü" || normalizeKey(str) === "tumu") {
+    return [...KNOWN_ACCOUNTS];
+  }
+  return [...new Set(str.split(",").map(normalizeText).filter(Boolean))];
+}
+
+function createSingleTask({ battleId, battleUrl, side, front, energyMode, boosters, account, groupId }) {
+  const weapon = front === "air" ? "none" : "q7";
+  return {
+    id: crypto.randomUUID(),
+    groupId: groupId || null,
     battleId,
-    side,
-    front,
-    energyMode,
-    weapon: front === "ground" ? "q7" : "none",
-    boosters: Array.isArray(boosters) ? boosters : [],
-    account: (account || "all").trim(),
+    battleUrl: normalizeText(battleUrl),
+    side: side === "defender" ? "defender" : "invader",
+    front: front === "air" ? "air" : "ground",
+    weapon,
+    energyMode: energyMode === "max" ? "max" : "all_energy",
+    boosters: Array.isArray(boosters) ? boosters.map(String) : [],
+    account: normalizeText(account),
     status: "pending",
-    message: "Bekliyor",
+    message: "Kuyrukta bekliyor",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
+}
 
-  tasks.unshift(task);
-  tasks = tasks.slice(0, 100);
-  res.json({ ok: true, task });
-});
-
-// Paneldeki emirleri listeleme
 app.get("/api/tasks", (req, res) => {
   res.json({ tasks });
 });
 
-// Tampermonkey scriptinin sıradaki bekleyen emri alması
+app.post("/api/tasks", (req, res) => {
+  const { battleUrl, side, front, energyMode, boosters, account } = req.body || {};
+  const battleId = parseBattleId(battleUrl);
+
+  if (!battleId) {
+    return res.status(400).json({ error: "Geçerli bir savaş linki veya savaş ID girin." });
+  }
+
+  const targetAccounts = parseAccountList(account);
+  const groupId = targetAccounts.length > 1 ? crypto.randomUUID() : null;
+  const createdTasks = [];
+
+  if (targetAccounts.length > 0) {
+    for (const acc of targetAccounts) {
+      const task = createSingleTask({
+        battleId,
+        battleUrl,
+        side,
+        front,
+        energyMode,
+        boosters,
+        account: acc,
+        groupId
+      });
+      tasks.unshift(task);
+      createdTasks.push(task);
+    }
+  } else {
+    const task = createSingleTask({
+      battleId,
+      battleUrl,
+      side,
+      front,
+      energyMode,
+      boosters,
+      account: "",
+      groupId: null
+    });
+    tasks.unshift(task);
+    createdTasks.push(task);
+  }
+
+  return res.status(201).json({
+    task: createdTasks[0],
+    tasks: createdTasks,
+    count: createdTasks.length
+  });
+});
+
 app.get("/api/worker/next", (req, res) => {
-  const account = String(req.query.account || "").trim();
-  const nextTask = tasks.find(
-    (t) =>
-      t.status === "pending" &&
-      (t.account === "all" || !account || t.account === account)
-  );
+  const workerAccountKey = normalizeKey(req.query.account);
+
+  const nextTask = [...tasks]
+    .reverse()
+    .find((t) => {
+      if (t.status !== "pending") return false;
+      const taskAccountKey = normalizeKey(t.account);
+
+      // Görev belirli bir hesaba atanmışsa yalnızca o etiket eşleşince ver
+      if (taskAccountKey) {
+        return workerAccountKey && workerAccountKey === taskAccountKey;
+      }
+
+      // Görev hesapsız (genel) ise tüm worker'lara açık
+      return true;
+    });
 
   if (!nextTask) {
     return res.json({ task: null });
   }
 
   nextTask.status = "running";
-  nextTask.message = account ? `Çalışıyor (${account})` : "Çalışıyor";
+  nextTask.message = workerAccountKey
+    ? `${normalizeText(req.query.account)} hesabında çalışıyor`
+    : "İşlem başlatıldı";
   nextTask.updatedAt = new Date().toISOString();
-  res.json({ task: nextTask });
+
+  return res.json({ task: nextTask });
 });
 
-// Tampermonkey scriptinin sonucu bildirmesi
 app.post("/api/worker/tasks/:id/report", (req, res) => {
-  const task = tasks.find((t) => t.id === req.params.id);
+  const { id } = req.params;
+  const { status, message } = req.body || {};
+  const task = tasks.find((t) => String(t.id) === String(id));
+
+  if (!task) {
+    return res.status(404).json({ error: "Görev bulunamadı." });
+  }
+
+  if (task.status !== "cancelled") {
+    if (status === "succeeded" || status === "failed" || status === "running" || status === "pending") {
+      task.status = status;
+    }
+    if (typeof message === "string" && message.trim()) {
+      task.message = message.trim();
+    }
+    task.updatedAt = new Date().toISOString();
+  }
+
+  return res.json({ ok: true, task });
+});
+
+app.post("/api/tasks/:id/cancel", (req, res) => {
+  const { id } = req.params;
+  const task = tasks.find((t) => String(t.id) === String(id));
+
   if (!task) {
     return res.status(404).json({ error: "Emir bulunamadı." });
   }
 
-  const { status, message } = req.body;
-  if (["succeeded", "failed"].includes(status)) {
-    task.status = status;
-  }
-  if (message) {
-    task.message = String(message);
-  }
-  task.updatedAt = new Date().toISOString();
-  res.json({ ok: true, task });
-});
-
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
-// Tek bir emri iptal et
-app.post("/api/tasks/:id/cancel", (req, res) => {
-  const task = tasks.find((t) => String(t.id) === String(req.params.id));
-  if (!task) {
-    return res.status(404).json({ ok: false, error: "Emir bulunamadı." });
-  }
-  if (["succeeded", "failed", "cancelled"].includes(task.status)) {
-    return res.status(400).json({ ok: false, error: "Bu emir zaten sonlanmış." });
-  }
   task.status = "cancelled";
-  task.message = "İptal edildi";
+  task.message = "Kullanıcı tarafından iptal edildi";
   task.updatedAt = new Date().toISOString();
+
   return res.json({ ok: true, task });
 });
 
-// Tek bir emri sil
 app.delete("/api/tasks/:id", (req, res) => {
-  const index = tasks.findIndex((t) => String(t.id) === String(req.params.id));
-  if (index === -1) {
-    return res.status(404).json({ ok: false, error: "Emir bulunamadı." });
+  const { id } = req.params;
+  const beforeLen = tasks.length;
+  tasks = tasks.filter((t) => String(t.id) !== String(id));
+
+  if (tasks.length === beforeLen) {
+    return res.status(404).json({ error: "Emir bulunamadı." });
   }
-  tasks.splice(index, 1);
+
   return res.json({ ok: true });
 });
 
-// Geçmiş emirleri toplu sil
 app.post("/api/tasks/clear-history", (req, res) => {
-  const active = tasks.filter((t) => t.status === "pending" || t.status === "running");
-  tasks.length = 0;
-  tasks.push(...active);
-  return res.json({ ok: true });
+  tasks = tasks.filter((t) => t.status === "pending" || t.status === "running");
+  return res.json({ ok: true, remaining: tasks.length });
 });
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 app.listen(PORT, () => {
-  console.log(`Panel sunucusu çalışıyor: http://localhost:${PORT}`);
+  console.log(`Erep Savaş Kontrol Paneli çalışıyor: http://localhost:${PORT}`);
 });
