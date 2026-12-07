@@ -98,4 +98,167 @@
           <label><input type="checkbox" value="idx:7:damage_q15" /> Hasar (10MIN +150%)</label>
           <label><input type="checkbox" value="idx:8:damage_q20" /> Hasar (10MIN +200%)</label>
 
-          <label><input type="checkbox" value="idx
+          <label><input type="checkbox" value="idx:9:speed_q1" /> Hız (3MIN +x2)</label>
+          <label><input type="checkbox" value="idx:10:speed_q2" /> Hız (10MIN +x5)</label>
+
+          <label><input type="checkbox" value="idx:11:prestige_points_q1" /> Prestige Points (10MIN +1)</label>
+
+          <label><input type="checkbox" value="idx:12:deploy_size_q100" /> Deploy Size (10MIN +100%)</label>
+          <label><input type="checkbox" value="idx:13:deploy_size_q200" /> Deploy Size (20MIN +200%)</label>
+          <label><input type="checkbox" value="idx:14:deploy_size_q200" /> Deploy Size (10MIN +200%)</label>
+          <label><input type="checkbox" value="idx:15:deploy_size_q500" /> Deploy Size (10MIN +500%)</label>
+
+          <label><input type="checkbox" value="idx:16:ground_deploy_influence_q1" /> Etki / Influence (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:17:ground_deploy_influence_q2" /> Etki / Influence (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:18:ground_deploy_influence_q3" /> Etki / Influence (10MIN +30%)</label>
+
+          <label><input type="checkbox" value="idx:19:ground_deploy_rank_points_q1" /> Rank Puanı (10MIN +10%)</label>
+          <label><input type="checkbox" value="idx:20:ground_deploy_rank_points_q2" /> Rank Puanı (10MIN +20%)</label>
+          <label><input type="checkbox" value="idx:21:ground_deploy_rank_points_q3" /> Rank Puanı (10MIN +30%)</label>
+        </div>
+
+        <div class="boosters" id="boosterListAir" style="display:none;">
+          <div class="info" style="grid-column: 1 / -1; margin: 0;">
+            Hava booster listesi henüz eklenmedi. Hava cephesindeki booster sıralamasını çıkardığımızda buraya eklenecek.
+          </div>
+        </div>
+
+        <div class="info">Kara veya Hava seçerek ilgili booster listesini görüntüleyebilirsin.</div>
+      </div>
+
+      <div class="row">
+        <label for="account">Hedef Hesap Etiketi (İsteğe Bağlı)</label>
+        <input type="text" id="account" placeholder="Boş bırakırsan tüm hesaplar alır (ör: hesap1)" />
+      </div>
+
+      <button type="submit">Emir Gönder</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Gönderilen Emirler</h2>
+      <button type="button" class="btn-clear" onclick="clearHistory()">Geçmişi Temizle</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Savaş ID</th>
+          <th>Taraf / Cephe</th>
+          <th>Enerji / Silah</th>
+          <th>Booster</th>
+          <th>Durum</th>
+          <th>Açıklama</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody id="tasksBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("taskForm");
+    const tasksBody = document.getElementById("tasksBody");
+
+    function switchBoosterMode(mode) {
+      const isAir = mode === "air";
+      document.getElementById("tabGround").classList.toggle("active", !isAir);
+      document.getElementById("tabAir").classList.toggle("active", isAir);
+      document.getElementById("boosterListGround").style.display = isAir ? "none" : "grid";
+      document.getElementById("boosterListAir").style.display = isAir ? "grid" : "none";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boosters = [
+        ...document.querySelectorAll("#boosterListGround input:checked, #boosterListAir input:checked")
+      ].map((el) => el.value);
+      const body = {
+        battleUrl: document.getElementById("battleUrl").value,
+        side: document.getElementById("side").value,
+        front: document.getElementById("front").value,
+        energyMode: document.getElementById("energyMode").value,
+        boosters,
+        account: document.getElementById("account").value
+      };
+
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Hata oluştu");
+        return;
+      }
+      loadTasks();
+    });
+
+    async function cancelTask(id) {
+      const res = await fetch(`/api/tasks/${encodeURIComponent(id)}/cancel`, {
+        method: "POST"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Emir iptal edilemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    async function deleteTask(id) {
+      const res = await fetch(`/api/tasks/${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Emir silinemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    async function clearHistory() {
+      const res = await fetch("/api/tasks/clear-history", {
+        method: "POST"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Geçmiş temizlenemedi.");
+        return;
+      }
+      loadTasks();
+    }
+
+    function renderActions(t) {
+      const safeId = String(t.id).replace(/'/g, "\\'");
+      const canCancel = t.status === "pending" || t.status === "running";
+      const cancelHtml = canCancel
+        ? `<button type="button" class="btn-sm btn-cancel" onclick="cancelTask('${safeId}')">İptal Et</button>`
+        : "";
+      const deleteHtml = `<button type="button" class="btn-sm btn-delete" onclick="deleteTask('${safeId}')">Sil</button>`;
+      return `<div class="actions">${cancelHtml}${deleteHtml}</div>`;
+    }
+
+    async function loadTasks() {
+      const res = await fetch("/api/tasks");
+      const data = await res.json();
+      tasksBody.innerHTML = (data.tasks || []).map((t) => `
+        <tr>
+          <td>${t.battleId}</td>
+          <td>${t.side} / ${t.front}</td>
+          <td>${t.energyMode} / ${t.weapon}</td>
+          <td>${(t.boosters || []).join(", ") || "-"}</td>
+          <td><span class="badge ${t.status}">${t.status}</span></td>
+          <td>${t.message || ""}</td>
+          <td>${renderActions(t)}</td>
+        </tr>
+      `).join("");
+    }
+
+    loadTasks();
+    setInterval(loadTasks, 3000);
+  </script>
+</body>
+</html>
