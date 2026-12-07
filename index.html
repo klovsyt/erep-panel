@@ -20,6 +20,11 @@
     .mode-btn.active { background: #1d6fd6; color: #fff; }
     .boosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
     .boosters label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .accounts-box { background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
+    .select-all-row { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e5e5e5; }
+    .select-all-row label { font-weight: bold; display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: #1d6fd6; }
+    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .accounts-grid label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     button { background: #1d6fd6; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558ad; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 5px; font-weight: bold; }
@@ -149,8 +154,23 @@
       </div>
 
       <div class="row">
-        <label for="account">Hedef Hesap Etiketi (İsteğe Bağlı)</label>
-        <input type="text" id="account" placeholder="Boş bırakırsan tüm hesaplar alır (ör: hesap1)" />
+        <label>Hedef Hesap Etiketi</label>
+        <div class="accounts-box" id="accountSelectionBox">
+          <div class="select-all-row">
+            <label><input type="checkbox" id="selectAllAccounts" /> Tüm hesapları seç</label>
+          </div>
+          <div class="accounts-grid" id="accountCheckboxes">
+            <label><input type="checkbox" class="account-cb" value="Yedek Subay" /> Yedek Subay</label>
+            <label><input type="checkbox" class="account-cb" value="Tifonus" /> Tifonus</label>
+            <label><input type="checkbox" class="account-cb" value="Agabelle" /> Agabelle</label>
+            <label><input type="checkbox" class="account-cb" value="Muygunol" /> Muygunol</label>
+            <label><input type="checkbox" class="account-cb" value="Carter" /> Carter</label>
+            <label><input type="checkbox" class="account-cb" value="Asfaloth" /> Asfaloth</label>
+            <label><input type="checkbox" class="account-cb" value="Serhat" /> Serhat</label>
+            <label><input type="checkbox" class="account-cb" value="Lorekoviç" /> Lovrekoviç</label>
+          </div>
+        </div>
+        <div class="info">Hiçbir kutuyu seçmezsen tüm aktif hesaplar emri alır; seçersen yalnız işaretlenen hesap etiketleri çalışır.</div>
       </div>
 
       <button type="submit">Emir Gönder</button>
@@ -181,6 +201,26 @@
   <script>
     const form = document.getElementById("taskForm");
     const tasksBody = document.getElementById("tasksBody");
+    const selectAllAccountsCb = document.getElementById("selectAllAccounts");
+    const accountCheckboxes = [...document.querySelectorAll(".account-cb")];
+
+    selectAllAccountsCb.addEventListener("change", () => {
+      const checked = selectAllAccountsCb.checked;
+      accountCheckboxes.forEach((cb) => {
+        cb.checked = checked;
+      });
+    });
+
+    accountCheckboxes.forEach((cb) => {
+      cb.addEventListener("change", () => {
+        selectAllAccountsCb.checked = accountCheckboxes.every((item) => item.checked);
+      });
+    });
+
+    function getSelectedAccountsValue() {
+      const selected = accountCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+      return selected.join(", ");
+    }
 
     function switchBoosterMode(mode) {
       const isAir = mode === "air";
@@ -201,7 +241,7 @@
         front: document.getElementById("front").value,
         energyMode: document.getElementById("energyMode").value,
         boosters,
-        account: document.getElementById("account").value
+        account: getSelectedAccountsValue()
       };
 
       const res = await fetch("/api/tasks", {
