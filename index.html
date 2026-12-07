@@ -13,7 +13,7 @@
     .row { margin-bottom: 14px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; }
     input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-    .boosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
+    .boosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; background: #fafafa; padding: 12px; border: 1px solid #e2e2e2; border-radius: 6px; }
     .boosters label { font-weight: normal; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     button { background: #1d6fd6; color: #fff; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
     button:hover { background: #1558ad; }
@@ -73,14 +73,31 @@
       <div class="row">
         <label>Booster Seçimi</label>
         <div class="boosters" id="boosterList">
-          <label><input type="checkbox" value="damage" /> Ground Damage (damage)</label>
-          <label><input type="checkbox" value="air_damage" /> Air Damage (air_damage)</label>
-          <label><input type="checkbox" value="hunger" /> Hunger / Food (hunger)</label>
-          <label><input type="checkbox" value="damage_100" /> Damage 100 (damage_100)</label>
-          <label><input type="checkbox" value="air_damage_100" /> Air Damage 100 (air_damage_100)</label>
-          <label><input type="checkbox" value="special" /> Special / Diğer (special)</label>
+          <label><input type="checkbox" value="catchup_q30" /> Catchup 1MIN +30% (catchup_q30)</label>
+
+          <label><input type="checkbox" value="damage_q5" /> Damage 24H/8H/2H +50% (damage_q5)</label>
+          <label><input type="checkbox" value="damage_q10" /> Damage 24H/2H/10MIN +100% (damage_q10)</label>
+          <label><input type="checkbox" value="damage_q15" /> Damage 10MIN +150% (damage_q15)</label>
+          <label><input type="checkbox" value="damage_q20" /> Damage 10MIN +200% (damage_q20)</label>
+
+          <label><input type="checkbox" value="speed_q1" /> Speed 3MIN +x2 (speed_q1)</label>
+          <label><input type="checkbox" value="speed_q2" /> Speed 10MIN +x5 (speed_q2)</label>
+
+          <label><input type="checkbox" value="prestige_points_q1" /> Prestige Points 10MIN +1 (prestige_points_q1)</label>
+
+          <label><input type="checkbox" value="deploy_size_q100" /> Deploy Size 10MIN +100% (deploy_size_q100)</label>
+          <label><input type="checkbox" value="deploy_size_q200" /> Deploy Size 20MIN/10MIN +200% (deploy_size_q200)</label>
+          <label><input type="checkbox" value="deploy_size_q500" /> Deploy Size 10MIN +500% (deploy_size_q500)</label>
+
+          <label><input type="checkbox" value="ground_deploy_influence_q1" /> Ground Influence 10MIN +10% (ground_deploy_influence_q1)</label>
+          <label><input type="checkbox" value="ground_deploy_influence_q2" /> Ground Influence 10MIN +20% (ground_deploy_influence_q2)</label>
+          <label><input type="checkbox" value="ground_deploy_influence_q3" /> Ground Influence 10MIN +30% (ground_deploy_influence_q3)</label>
+
+          <label><input type="checkbox" value="ground_deploy_rank_points_q1" /> Ground Rank Points 10MIN +10% (ground_deploy_rank_points_q1)</label>
+          <label><input type="checkbox" value="ground_deploy_rank_points_q2" /> Ground Rank Points 10MIN +20% (ground_deploy_rank_points_q2)</label>
+          <label><input type="checkbox" value="ground_deploy_rank_points_q3" /> Ground Rank Points 10MIN +30% (ground_deploy_rank_points_q3)</label>
         </div>
-        <div class="info">İstersen index.html içindeki booster listesine yenilerini kolayca ekleyebilirsin.</div>
+        <div class="info">Sınıf adları doğrudan #booster_list öğelerinden alınmıştır.</div>
       </div>
 
       <div class="row">
