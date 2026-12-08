@@ -143,6 +143,12 @@
       min-height: 60px;
     }
 
+    .empty-hint {
+      font-size: 13px;
+      color: #6b7280;
+      font-style: italic;
+    }
+
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -301,7 +307,7 @@
       <div class="box-card">
         <div id="boosterGrid" class="grid-3"></div>
       </div>
-      <div class="help-text">Kara veya Hava sekmesine geçerek ilgili booster listesini seçebilirsin.</div>
+      <div class="help-text">Cephe veya Kara / Hava sekmesine göre ilgili booster listesini seçebilirsin.</div>
     </div>
 
     <!-- Hedef Hesap Etiketi -->
@@ -326,7 +332,7 @@
   </div>
 
   <script>
-    const BOOSTER_ITEMS = [
+    const GROUND_BOOSTERS = [
       "Catchup (1MIN +30%)",
       "Hasar (24H +50%)",
       "Hasar (8H +50%)",
@@ -351,9 +357,12 @@
       "Rank Puanı (10MIN +30%)"
     ];
 
+    // Air booster listesi ayrıca eklenecek
+    const AIR_BOOSTERS = [];
+
     const BOOSTERS = {
-      ground: BOOSTER_ITEMS,
-      air: BOOSTER_ITEMS
+      ground: GROUND_BOOSTERS,
+      air: AIR_BOOSTERS
     };
 
     const ACCOUNTS = [
@@ -372,6 +381,7 @@
     const selectedBoosters = new Set();
     const selectedAccounts = new Set();
 
+    const frontSelect = document.getElementById("frontSelect");
     const boosterGrid = document.getElementById("boosterGrid");
     const accountGrid = document.getElementById("accountGrid");
     const selectAllAccounts = document.getElementById("selectAllAccounts");
@@ -379,10 +389,35 @@
     const sendOrderBtn = document.getElementById("sendOrderBtn");
     const statusMsg = document.getElementById("statusMsg");
 
+    function syncTabButtons() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === activeBoosterTab);
+      });
+    }
+
+    function setFrontAndTab(mode, syncSelect = true) {
+      activeBoosterTab = mode === "air" ? "air" : "ground";
+      if (syncSelect && frontSelect.value !== activeBoosterTab) {
+        frontSelect.value = activeBoosterTab;
+      }
+      syncTabButtons();
+      renderBoosters();
+    }
+
     function renderBoosters() {
       boosterGrid.innerHTML = "";
       const list = BOOSTERS[activeBoosterTab] || [];
 
+      if (list.length === 0) {
+        boosterGrid.className = "";
+        const empty = document.createElement("div");
+        empty.className = "empty-hint";
+        empty.textContent = "Air booster listesi henüz tanımlanmadı.";
+        boosterGrid.appendChild(empty);
+        return;
+      }
+
+      boosterGrid.className = "grid-3";
       list.forEach((name, idx) => {
         const key = `${activeBoosterTab}:${idx}:${name}`;
         const label = document.createElement("label");
@@ -437,12 +472,13 @@
       updateAccountSummary();
     }
 
+    frontSelect.addEventListener("change", () => {
+      setFrontAndTab(frontSelect.value, false);
+    });
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeBoosterTab = btn.dataset.tab;
-        renderBoosters();
+        setFrontAndTab(btn.dataset.tab, true);
       });
     });
 
@@ -457,7 +493,7 @@
     sendOrderBtn.addEventListener("click", async () => {
       const battleUrl = document.getElementById("battleUrl").value.trim();
       const side = document.getElementById("sideSelect").value;
-      const front = document.getElementById("frontSelect").value;
+      const front = frontSelect.value;
       const energyMode = document.getElementById("energySelect").value;
       const account = Array.from(selectedAccounts).join(", ");
       const boosters = Array.from(selectedBoosters);
@@ -492,7 +528,7 @@
       }
     });
 
-    renderBoosters();
+    setFrontAndTab(frontSelect.value, true);
     renderAccounts();
   </script>
 </body>
