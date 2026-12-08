@@ -33,6 +33,13 @@
       color: #111827;
     }
 
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+
     .form-group {
       margin-bottom: 18px;
     }
@@ -225,6 +232,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .btn-primary {
@@ -242,9 +250,111 @@
       background-color: #1d4ed8;
     }
 
+    .btn-secondary {
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f3f4f6;
+    }
+
+    .btn-danger-sm {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .status-msg {
       font-size: 13px;
       color: #374151;
+    }
+
+    .tasks-section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .tasks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-running {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-succeeded {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-failed,
+    .badge-cancelled {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .task-meta {
+      color: #4b5563;
+      font-size: 12px;
     }
 
     @media (max-width: 900px) {
@@ -350,6 +460,20 @@
       <button type="button" id="sendOrderBtn" class="btn-primary">Emir Gönder</button>
       <span id="statusMsg" class="status-msg"></span>
     </div>
+
+    <!-- Gönderilen Emirler / Canlı Durum -->
+    <div class="tasks-section">
+      <div class="tasks-header">
+        <h2>Gönderilen Emirler</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="refreshTasksBtn" class="btn-secondary">Yenile</button>
+          <button type="button" id="clearHistoryBtn" class="btn-secondary">Bitmişleri Temizle</button>
+        </div>
+      </div>
+      <div id="tasksList" class="tasks-list">
+        <div class="empty-hint">Emirler yükleniyor...</div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -357,9 +481,7 @@
       {
         id: "ghost",
         label: "Hayalet yükseltici",
-        options: [
-          "Catchup (1MIN +30%)"
-        ]
+        options: ["Catchup (1MIN +30%)"]
       },
       {
         id: "damage",
@@ -378,10 +500,7 @@
       {
         id: "speed",
         label: "Hız",
-        options: [
-          "Hız (3MIN +x2)",
-          "Hız (10MIN +x5)"
-        ]
+        options: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"]
       },
       {
         id: "deploy",
@@ -414,34 +533,21 @@
       {
         id: "prestige",
         label: "Prestige Points",
-        options: [
-          "Prestige Points (10MIN +1)"
-        ]
+        options: ["Prestige Points (10MIN +1)"]
       }
     ];
 
     const AIR_BOOSTER_CATEGORIES = [
-      {
-        id: "ghost",
-        label: "Hayalet yükseltici",
-        options: []
-      },
+      { id: "ghost", label: "Hayalet yükseltici", options: [] },
       {
         id: "damage",
         label: "Hasar",
-        options: [
-          "Hasar (10MIN +20%)",
-          "Hasar (10MIN +50%)",
-          "Hasar (10MIN +100%)"
-        ]
+        options: ["Hasar (10MIN +20%)", "Hasar (10MIN +50%)", "Hasar (10MIN +100%)"]
       },
       {
         id: "speed",
         label: "Hız",
-        options: [
-          "Hız (3MIN +x2)",
-          "Hız (10MIN +x5)"
-        ]
+        options: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"]
       },
       {
         id: "deploy",
@@ -476,9 +582,7 @@
       {
         id: "prestige",
         label: "Prestige Points",
-        options: [
-          "Prestige Points (10MIN +1)"
-        ]
+        options: ["Prestige Points (10MIN +1)"]
       }
     ];
 
@@ -500,10 +604,7 @@
     ];
 
     let activeBoosterTab = "ground";
-    const selectedBoostersByFront = {
-      ground: {},
-      air: {}
-    };
+    const selectedBoostersByFront = { ground: {}, air: {} };
     const selectedAccounts = new Set();
 
     const frontSelect = document.getElementById("frontSelect");
@@ -513,6 +614,9 @@
     const selectedAccountCount = document.getElementById("selectedAccountCount");
     const sendOrderBtn = document.getElementById("sendOrderBtn");
     const statusMsg = document.getElementById("statusMsg");
+    const tasksList = document.getElementById("tasksList");
+    const refreshTasksBtn = document.getElementById("refreshTasksBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
     function syncTabButtons() {
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -623,6 +727,80 @@
       updateAccountSummary();
     }
 
+    function badgeClass(status) {
+      if (status === "running") return "badge badge-running";
+      if (status === "succeeded") return "badge badge-succeeded";
+      if (status === "failed" || status === "cancelled") return "badge badge-failed";
+      return "badge badge-pending";
+    }
+
+    function renderTasks(tasks) {
+      tasksList.innerHTML = "";
+      if (!Array.isArray(tasks) || tasks.length === 0) {
+        tasksList.innerHTML = '<div class="empty-hint">Henüz gönderilmiş emir yok.</div>';
+        return;
+      }
+
+      tasks.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "task-row";
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const badge = document.createElement("span");
+        badge.className = badgeClass(t.status);
+        badge.textContent = t.status || "pending";
+
+        const title = document.createElement("strong");
+        const sideLabel = t.side === "defender" ? "Defender" : "Attacker";
+        const frontLabel = t.front === "air" ? "Air" : "Ground";
+        const energyLabel = t.energyMode === "max" ? "Max Enerji" : "Tüm Enerji";
+        title.textContent = `#${t.battleId} · ${t.account || "Tümü"} · ${sideLabel} / ${frontLabel} · ${energyLabel}`;
+
+        const boostersText = Array.isArray(t.boosters) && t.boosters.length > 0
+          ? `Booster: ${t.boosters.join(", ")}`
+          : "Booster: Yok";
+
+        const msg = document.createElement("span");
+        msg.className = "task-meta";
+        msg.textContent = `${boostersText} — ${t.message || ""}`;
+
+        main.appendChild(badge);
+        main.appendChild(title);
+        main.appendChild(msg);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+
+        if (t.status === "pending" || t.status === "running") {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn-danger-sm";
+          cancelBtn.textContent = "İptal";
+          cancelBtn.addEventListener("click", async () => {
+            await fetch(`/api/tasks/${t.id}/cancel`, { method: "POST" });
+            fetchTasks();
+          });
+          actions.appendChild(cancelBtn);
+        }
+
+        row.appendChild(main);
+        row.appendChild(actions);
+        tasksList.appendChild(row);
+      });
+    }
+
+    async function fetchTasks() {
+      try {
+        const res = await fetch("/api/tasks");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderTasks(data.tasks || []);
+      } catch (_) {}
+    }
+
     frontSelect.addEventListener("change", () => {
       setFrontAndTab(frontSelect.value, false);
     });
@@ -674,13 +852,22 @@
           return;
         }
         statusMsg.textContent = `Emir kuyruğa eklendi (${data.count || 1} görev).`;
+        fetchTasks();
       } catch (err) {
         statusMsg.textContent = "Bağlantı hatası oluştu.";
       }
     });
 
+    refreshTasksBtn.addEventListener("click", fetchTasks);
+    clearHistoryBtn.addEventListener("click", async () => {
+      await fetch("/api/tasks/clear-history", { method: "POST" });
+      fetchTasks();
+    });
+
     setFrontAndTab(frontSelect.value, true);
     renderAccounts();
+    fetchTasks();
+    setInterval(fetchTasks, 3000);
   </script>
 </body>
 </html>
