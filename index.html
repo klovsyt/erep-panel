@@ -420,8 +420,67 @@
       }
     ];
 
-    // Air booster kategorileri ayrıca eklenecek
-    const AIR_BOOSTER_CATEGORIES = [];
+    const AIR_BOOSTER_CATEGORIES = [
+      {
+        id: "ghost",
+        label: "Hayalet yükseltici",
+        options: []
+      },
+      {
+        id: "damage",
+        label: "Hasar",
+        options: [
+          "Hasar (10MIN +20%)",
+          "Hasar (10MIN +50%)",
+          "Hasar (10MIN +100%)"
+        ]
+      },
+      {
+        id: "speed",
+        label: "Hız",
+        options: [
+          "Hız (3MIN +x2)",
+          "Hız (10MIN +x5)"
+        ]
+      },
+      {
+        id: "deploy",
+        label: "Deploy Size",
+        options: [
+          "Deploy Size (10MIN +100%)",
+          "Deploy Size (20MIN +200%)",
+          "Deploy Size (10MIN +200%)",
+          "Deploy Size (10MIN +500%)"
+        ]
+      },
+      {
+        id: "influence",
+        label: "Etki / Influence",
+        options: [
+          "Etki / Influence (10MIN +10%)",
+          "Etki / Influence (20MIN +20%)",
+          "Etki / Influence (10MIN +20%)",
+          "Etki / Influence (10MIN +30%)"
+        ]
+      },
+      {
+        id: "rank",
+        label: "Rank Puanı",
+        options: [
+          "Rank Puanı (10MIN +10%)",
+          "Rank Puanı (20MIN +20%)",
+          "Rank Puanı (10MIN +20%)",
+          "Rank Puanı (10MIN +30%)"
+        ]
+      },
+      {
+        id: "prestige",
+        label: "Prestige Points",
+        options: [
+          "Prestige Points (10MIN +1)"
+        ]
+      }
+    ];
 
     const BOOSTER_CATEGORIES_BY_FRONT = {
       ground: GROUND_BOOSTER_CATEGORIES,
@@ -478,7 +537,7 @@
         boosterGrid.className = "";
         const empty = document.createElement("div");
         empty.className = "empty-hint";
-        empty.textContent = "Air booster kategorileri henüz tanımlanmadı.";
+        empty.textContent = "Booster kategorisi bulunamadı.";
         boosterGrid.appendChild(empty);
         return;
       }
