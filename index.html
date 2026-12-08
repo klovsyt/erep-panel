@@ -4,870 +4,548 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Savaş Emri Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-page: #eef2f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #dbe3ee;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
     * {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: #f3f4f6;
-      color: #111827;
+      padding: 28px 16px 48px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.07), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.05), transparent 45%),
+        var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .panel-container {
       max-width: 1040px;
       margin: 0 auto;
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 28px 32px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
     }
 
-    h1 {
-      margin: 0 0 24px 0;
-      font-size: 28px;
-      font-weight: 700;
-      color: #111827;
+    .panel-header {
+      padding: 22px 28px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
-    h2 {
+    .panel-header h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 1.45rem;
       font-weight: 700;
-      color: #111827;
+      letter-spacing: -0.02em;
     }
 
-    .form-group {
+    .panel-header .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    .panel-body {
+      padding: 26px 28px 30px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 22px;
       margin-bottom: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     label.field-label {
-      display: block;
+      font-size: 0.85rem;
       font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 8px;
-      color: #1f2937;
-    }
-
-    /* Savaş Linki ve Taraf yan yana */
-    .top-row {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      margin-bottom: 18px;
-    }
-
-    .link-col,
-    .side-col {
-      flex: 1 1 50%;
-      min-width: 0;
-    }
-
-    /* Cephe ve Enerji yan yana */
-    .front-energy-row {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      margin-bottom: 18px;
-    }
-
-    .front-col {
-      flex: 0 0 220px;
-      max-width: 220px;
-    }
-
-    .energy-col {
-      flex: 1 1 auto;
-      max-width: 280px;
+      color: var(--text-primary);
     }
 
     input[type="text"],
+    input[type="url"],
     select {
       width: 100%;
-      height: 40px;
-      padding: 8px 12px;
-      font-size: 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      background-color: #ffffff;
-      color: #111827;
+      height: 42px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="text"]:hover,
+    input[type="url"]:hover,
+    select:hover {
+      background: #ffffff;
+      border-color: #94a3b8;
     }
 
     input[type="text"]:focus,
+    input[type="url"]:focus,
     select:focus {
       outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
     }
 
-    .help-text {
-      margin-top: 6px;
-      font-size: 12px;
-      color: #6b7280;
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
     }
 
-    .booster-header {
+    .section-box {
+      margin-top: 22px;
+      padding: 18px 20px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .section-header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .tab-group {
-      display: inline-flex;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .tab-btn {
-      border: none;
-      background: #f9fafb;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #374151;
-    }
-
-    .tab-btn.active {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .box-card {
-      border: 1px solid #e5e7eb;
-      background-color: #f9fafb;
-      border-radius: 8px;
-      padding: 16px;
-      min-height: 60px;
-    }
-
-    .booster-dropdowns-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
-    .booster-slot {
-      min-width: 0;
+    .section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    .booster-slot-label {
-      display: block;
-      font-size: 12px;
+    .section-meta {
+      font-size: 0.82rem;
       font-weight: 600;
-      color: #374151;
-      margin-bottom: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: var(--text-secondary);
     }
 
-    .booster-slot select {
-      height: 36px;
-      font-size: 13px;
-      padding: 6px 10px;
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
     }
 
-    .empty-hint {
-      font-size: 13px;
-      color: #6b7280;
-      font-style: italic;
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .grid-4 {
+    .mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .booster-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px 18px;
+      gap: 14px 16px;
     }
 
-    .checkbox-item {
+    .section-footer-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .accounts-toolbar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: #1f2937;
-      cursor: pointer;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
     }
 
-    .checkbox-item input[type="checkbox"] {
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .account-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .account-item:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .account-item input[type="checkbox"] {
+      accent-color: var(--accent);
       width: 15px;
       height: 15px;
       margin: 0;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .accounts-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .select-all-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: #2563eb;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .selected-count {
-      font-size: 13px;
-      color: #4b5563;
-      font-weight: 500;
-    }
-
-    .actions-row {
-      margin-top: 20px;
+    .submit-row {
+      margin-top: 22px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .btn-primary {
-      background-color: #2563eb;
-      color: #ffffff;
+      height: 42px;
+      padding: 0 22px;
       border: none;
-      border-radius: 6px;
-      padding: 10px 20px;
-      font-size: 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-primary:hover {
-      background-color: #1d4ed8;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.32);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .orders-section {
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .orders-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .orders-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
     .btn-secondary {
-      background-color: #ffffff;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 12px;
+      height: 36px;
+      padding: 0 14px;
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .btn-secondary:hover {
-      background-color: #f3f4f6;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      border-color: #94a3b8;
     }
 
-    .btn-danger-sm {
-      background-color: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .status-msg {
-      font-size: 13px;
-      color: #374151;
-    }
-
-    .tasks-section {
-      margin-top: 28px;
-      padding-top: 22px;
-      border-top: 1px solid #e5e7eb;
-    }
-
-    .tasks-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .tasks-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .task-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      background-color: #f9fafb;
-      font-size: 13px;
-      flex-wrap: wrap;
-    }
-
-    .task-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .badge-pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-running {
-      background: #dbeafe;
-      color: #1e40af;
-    }
-
-    .badge-succeeded {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge-failed,
-    .badge-cancelled {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .task-meta {
-      color: #4b5563;
-      font-size: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .booster-dropdowns-row {
+    @media (max-width: 860px) {
+      .booster-grid,
+      .accounts-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 768px) {
-      .top-row,
-      .front-energy-row {
-        flex-direction: column;
+    @media (max-width: 640px) {
+      .panel-body {
+        padding: 20px 16px 24px;
       }
-      .front-col,
-      .energy-col {
-        max-width: 100%;
-        width: 100%;
-      }
-      .booster-dropdowns-row,
-      .grid-4 {
+      .grid-2,
+      .booster-grid,
+      .accounts-grid {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="panel-container">
-    <h1>Savaş Emri Paneli</h1>
+  <main class="panel-container">
+    <header class="panel-header">
+      <h1>Savaş Emri Paneli</h1>
+      <span class="badge">Komuta Merkezi</span>
+    </header>
 
-    <!-- Savaş Linki ve Taraf yan yana -->
-    <div class="top-row">
-      <div class="link-col">
-        <label class="field-label" for="battleUrl">Savaş Linki</label>
-        <input
-          type="text"
-          id="battleUrl"
-          placeholder="https://www.erepublik.com/en/military/battlefield/12345"
-        />
-      </div>
+    <div class="panel-body">
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label" for="battleUrl">Savaş Linki</label>
+          <input id="battleUrl" type="text" value="https://www.erepublik.com/en/military/battlefield/962277" />
+        </div>
 
-      <div class="side-col">
-        <label class="field-label" for="sideSelect">Taraf</label>
-        <select id="sideSelect">
-          <option value="invader" selected>Attacker</option>
-          <option value="defender">Defender</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Cephe ve Enerji yan yana -->
-    <div class="front-energy-row">
-      <div class="front-col">
-        <label class="field-label" for="frontSelect">Cephe</label>
-        <select id="frontSelect">
-          <option value="ground" selected>Ground</option>
-          <option value="air">Air</option>
-        </select>
-        <div class="help-text">Cephe Ground seçilirse Q7 silah, Air seçilirse silahsız ayarlanır.</div>
-      </div>
-
-      <div class="energy-col">
-        <label class="field-label" for="energySelect">Enerji</label>
-        <select id="energySelect">
-          <option value="all_energy" selected>Tüm Enerji</option>
-          <option value="max">Maximum Enerji</option>
-        </select>
-        <div class="help-text">Maximum Enerji seçildiğinde deployment ekranındaki enerji alanına 100000 değeri yazılır.</div>
-      </div>
-    </div>
-
-    <!-- Booster Seçimi -->
-    <div class="form-group">
-      <div class="booster-header">
-        <label class="field-label" style="margin-bottom: 0;">Booster Seçimi</label>
-        <div class="tab-group">
-          <button type="button" class="tab-btn active" data-tab="ground">Kara</button>
-          <button type="button" class="tab-btn" data-tab="air">Hava</button>
+        <div class="field-group">
+          <label class="field-label" for="side">Taraf</label>
+          <select id="side">
+            <option value="attacker" selected>Attacker</option>
+            <option value="defender">Defender</option>
+          </select>
         </div>
       </div>
 
-      <div class="box-card">
-        <div id="boosterGrid" class="booster-dropdowns-row"></div>
-      </div>
-      <div class="help-text">İstediğin kategorinin açılır menüsünden booster seçebilir veya boş bırakabilirsin.</div>
-    </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label" for="front">Cephe</label>
+          <select id="front">
+            <option value="ground" selected>Ground</option>
+            <option value="air">Air</option>
+          </select>
+          <span class="field-hint">Cephe Ground seçilirse Q7 silah, Air seçilirse silahsız ayarlanır.</span>
+        </div>
 
-    <!-- Hedef Hesap Etiketi -->
-    <div class="form-group">
-      <label class="field-label">Hedef Hesap Etiketi (9 Hesap)</label>
-      <div class="box-card">
-        <div class="accounts-topbar">
-          <label class="select-all-label">
+        <div class="field-group">
+          <label class="field-label" for="energyMode">Enerji</label>
+          <select id="energyMode">
+            <option value="max" selected>Maximum Enerji</option>
+            <option value="current">Mevcut Enerji</option>
+          </select>
+          <span class="field-hint">Maximum Enerji seçildiğinde deployment ekranındaki enerji alanına 100000 değeri yazılır.</span>
+        </div>
+      </div>
+
+      <section class="section-box" aria-label="Booster Seçimi">
+        <div class="section-header">
+          <h3 class="section-title">Booster Seçimi</h3>
+          <div class="mode-switch" role="group" aria-label="Booster Cephe Tipi">
+            <button type="button" class="mode-btn active" data-mode="ground">Kara</button>
+            <button type="button" class="mode-btn" data-mode="air">Hava</button>
+          </div>
+        </div>
+
+        <div class="booster-grid">
+          <div class="field-group">
+            <label class="field-label" for="boosterCatchup">Hayalet yükseltici</label>
+            <select id="boosterCatchup">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterDamage">Hasar</label>
+            <select id="boosterDamage">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterSpeed">Hız</label>
+            <select id="boosterSpeed">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterDeploy">Deploy Size</label>
+            <select id="boosterDeploy">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterInfluence">Etki / Influence</label>
+            <select id="boosterInfluence">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterRank">Rank Puanı</label>
+            <select id="boosterRank">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="boosterPrestige">Prestige Points</label>
+            <select id="boosterPrestige">
+              <option value="">Seçilmedi</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="section-footer-note">İstediğin kategorinin açılır menüsünden booster seçebilir veya boş bırakabilirsin.</p>
+      </section>
+
+      <section class="section-box" aria-label="Hedef Hesap Etiketi">
+        <div class="section-header">
+          <h3 class="section-title">Hedef Hesap Etiketi (9 Hesap)</h3>
+          <span class="section-meta" id="selectedCountLabel">1 / 9 seçili</span>
+        </div>
+
+        <div class="accounts-toolbar">
+          <label class="account-item" style="border: none; background: transparent; padding: 0;">
             <input type="checkbox" id="selectAllAccounts" />
             <span>Tüm hesapları seç</span>
           </label>
-          <span id="selectedAccountCount" class="selected-count">0 / 9 seçili</span>
         </div>
-        <div id="accountGrid" class="grid-4"></div>
-      </div>
-    </div>
 
-    <div class="actions-row">
-      <button type="button" id="sendOrderBtn" class="btn-primary">Emir Gönder</button>
-      <span id="statusMsg" class="status-msg"></span>
-    </div>
-
-    <!-- Gönderilen Emirler / Canlı Durum -->
-    <div class="tasks-section">
-      <div class="tasks-header">
-        <h2>Gönderilen Emirler</h2>
-        <div style="display:flex; gap:8px;">
-          <button type="button" id="refreshTasksBtn" class="btn-secondary">Yenile</button>
-          <button type="button" id="clearHistoryBtn" class="btn-secondary">Bitmişleri Temizle</button>
+        <div class="accounts-grid" id="accountsList">
+          <label class="account-item"><input type="checkbox" value="Mamado" checked /><span>Mamado</span></label>
+          <label class="account-item"><input type="checkbox" value="Yedek Subay" /><span>Yedek Subay</span></label>
+          <label class="account-item"><input type="checkbox" value="Tifonus" /><span>Tifonus</span></label>
+          <label class="account-item"><input type="checkbox" value="Agabelle" /><span>Agabelle</span></label>
+          <label class="account-item"><input type="checkbox" value="Muygunol" /><span>Muygunol</span></label>
+          <label class="account-item"><input type="checkbox" value="Carter" /><span>Carter</span></label>
+          <label class="account-item"><input type="checkbox" value="Asfaloth" /><span>Asfaloth</span></label>
+          <label class="account-item"><input type="checkbox" value="Serhat" /><span>Serhat</span></label>
+          <label class="account-item"><input type="checkbox" value="Lorekoviç" /><span>Lorekoviç</span></label>
         </div>
+      </section>
+
+      <div class="submit-row">
+        <button type="button" class="btn-primary" id="sendOrderBtn">Emir Gönder</button>
+        <span class="status-pill" id="orderStatus">Emir kuyruğa eklendi (1 görev).</span>
       </div>
-      <div id="tasksList" class="tasks-list">
-        <div class="empty-hint">Emirler yükleniyor...</div>
-      </div>
+
+      <section class="orders-section" aria-label="Gönderilen Emirler">
+        <div class="orders-header">
+          <h2>Gönderilen Emirler</h2>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-secondary" id="refreshOrdersBtn">Yenile</button>
+            <button type="button" class="btn-secondary" id="clearFinishedBtn">Bitmişleri Temizle</button>
+          </div>
+        </div>
+        <div id="ordersContainer"></div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script>
-    const GROUND_BOOSTER_CATEGORIES = [
-      {
-        id: "ghost",
-        label: "Hayalet yükseltici",
-        options: ["Catchup (1MIN +30%)"]
-      },
-      {
-        id: "damage",
-        label: "Hasar",
-        options: [
-          "Hasar (24H +50%)",
-          "Hasar (8H +50%)",
-          "Hasar (2H +50%)",
-          "Hasar (24H +100%)",
-          "Hasar (2H +100%)",
-          "Hasar (10MIN +100%)",
-          "Hasar (10MIN +150%)",
-          "Hasar (10MIN +200%)"
-        ]
-      },
-      {
-        id: "speed",
-        label: "Hız",
-        options: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"]
-      },
-      {
-        id: "deploy",
-        label: "Deploy Size",
-        options: [
-          "Deploy Size (10MIN +100%)",
-          "Deploy Size (20MIN +200%)",
-          "Deploy Size (10MIN +200%)",
-          "Deploy Size (10MIN +500%)"
-        ]
-      },
-      {
-        id: "influence",
-        label: "Etki / Influence",
-        options: [
-          "Etki / Influence (10MIN +10%)",
-          "Etki / Influence (10MIN +20%)",
-          "Etki / Influence (10MIN +30%)"
-        ]
-      },
-      {
-        id: "rank",
-        label: "Rank Puanı",
-        options: [
-          "Rank Puanı (10MIN +10%)",
-          "Rank Puanı (10MIN +20%)",
-          "Rank Puanı (10MIN +30%)"
-        ]
-      },
-      {
-        id: "prestige",
-        label: "Prestige Points",
-        options: ["Prestige Points (10MIN +1)"]
-      }
-    ];
-
-    const AIR_BOOSTER_CATEGORIES = [
-      { id: "ghost", label: "Hayalet yükseltici", options: [] },
-      {
-        id: "damage",
-        label: "Hasar",
-        options: ["Hasar (10MIN +20%)", "Hasar (10MIN +50%)", "Hasar (10MIN +100%)"]
-      },
-      {
-        id: "speed",
-        label: "Hız",
-        options: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"]
-      },
-      {
-        id: "deploy",
-        label: "Deploy Size",
-        options: [
-          "Deploy Size (10MIN +100%)",
-          "Deploy Size (20MIN +200%)",
-          "Deploy Size (10MIN +200%)",
-          "Deploy Size (10MIN +500%)"
-        ]
-      },
-      {
-        id: "influence",
-        label: "Etki / Influence",
-        options: [
-          "Etki / Influence (10MIN +10%)",
-          "Etki / Influence (20MIN +20%)",
-          "Etki / Influence (10MIN +20%)",
-          "Etki / Influence (10MIN +30%)"
-        ]
-      },
-      {
-        id: "rank",
-        label: "Rank Puanı",
-        options: [
-          "Rank Puanı (10MIN +10%)",
-          "Rank Puanı (20MIN +20%)",
-          "Rank Puanı (10MIN +20%)",
-          "Rank Puanı (10MIN +30%)"
-        ]
-      },
-      {
-        id: "prestige",
-        label: "Prestige Points",
-        options: ["Prestige Points (10MIN +1)"]
-      }
-    ];
-
-    const BOOSTER_CATEGORIES_BY_FRONT = {
-      ground: GROUND_BOOSTER_CATEGORIES,
-      air: AIR_BOOSTER_CATEGORIES
-    };
-
-    const ACCOUNTS = [
-      "Mamado",
-      "Yedek Subay",
-      "Tifonus",
-      "Agabelle",
-      "Muygunol",
-      "Carter",
-      "Asfaloth",
-      "Serhat",
-      "Lorekoviç"
-    ];
-
-    let activeBoosterTab = "ground";
-    const selectedBoostersByFront = { ground: {}, air: {} };
-    const selectedAccounts = new Set();
-
-    const frontSelect = document.getElementById("frontSelect");
-    const boosterGrid = document.getElementById("boosterGrid");
-    const accountGrid = document.getElementById("accountGrid");
-    const selectAllAccounts = document.getElementById("selectAllAccounts");
-    const selectedAccountCount = document.getElementById("selectedAccountCount");
-    const sendOrderBtn = document.getElementById("sendOrderBtn");
-    const statusMsg = document.getElementById("statusMsg");
-    const tasksList = document.getElementById("tasksList");
-    const refreshTasksBtn = document.getElementById("refreshTasksBtn");
-    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-
-    function syncTabButtons() {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === activeBoosterTab);
-      });
-    }
-
-    function setFrontAndTab(mode, syncSelect = true) {
-      activeBoosterTab = mode === "air" ? "air" : "ground";
-      if (syncSelect && frontSelect.value !== activeBoosterTab) {
-        frontSelect.value = activeBoosterTab;
-      }
-      syncTabButtons();
-      renderBoosters();
-    }
-
-    function renderBoosters() {
-      boosterGrid.innerHTML = "";
-      const categories = BOOSTER_CATEGORIES_BY_FRONT[activeBoosterTab] || [];
-
-      if (categories.length === 0) {
-        boosterGrid.className = "";
-        const empty = document.createElement("div");
-        empty.className = "empty-hint";
-        empty.textContent = "Booster kategorisi bulunamadı.";
-        boosterGrid.appendChild(empty);
-        return;
-      }
-
-      boosterGrid.className = "booster-dropdowns-row";
-      const savedMap = selectedBoostersByFront[activeBoosterTab] || {};
-
-      categories.forEach((cat) => {
-        const slot = document.createElement("div");
-        slot.className = "booster-slot";
-
-        const lbl = document.createElement("label");
-        lbl.className = "booster-slot-label";
-        lbl.htmlFor = `booster_${activeBoosterTab}_${cat.id}`;
-        lbl.textContent = cat.label;
-
-        const sel = document.createElement("select");
-        sel.id = `booster_${activeBoosterTab}_${cat.id}`;
-
-        const defaultOpt = document.createElement("option");
-        defaultOpt.value = "";
-        defaultOpt.textContent = "Seçilmedi";
-        sel.appendChild(defaultOpt);
-
-        cat.options.forEach((optText) => {
-          const opt = document.createElement("option");
-          opt.value = optText;
-          opt.textContent = optText;
-          if (savedMap[cat.id] === optText) {
-            opt.selected = true;
-          }
-          sel.appendChild(opt);
-        });
-
-        sel.addEventListener("change", () => {
-          if (sel.value) {
-            selectedBoostersByFront[activeBoosterTab][cat.id] = sel.value;
-          } else {
-            delete selectedBoostersByFront[activeBoosterTab][cat.id];
-          }
-        });
-
-        slot.appendChild(lbl);
-        slot.appendChild(sel);
-        boosterGrid.appendChild(slot);
-      });
-    }
-
-    function getSelectedBoostersForFront(frontMode) {
-      const map = selectedBoostersByFront[frontMode] || {};
-      return Object.values(map).filter(Boolean);
-    }
-
-    function updateAccountSummary() {
-      selectedAccountCount.textContent = `${selectedAccounts.size} / ${ACCOUNTS.length} seçili`;
-      selectAllAccounts.checked = ACCOUNTS.length > 0 && selectedAccounts.size === ACCOUNTS.length;
-    }
-
-    function renderAccounts() {
-      accountGrid.innerHTML = "";
-
-      ACCOUNTS.forEach((acc) => {
-        const label = document.createElement("label");
-        label.className = "checkbox-item";
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = selectedAccounts.has(acc);
-        cb.addEventListener("change", () => {
-          if (cb.checked) selectedAccounts.add(acc);
-          else selectedAccounts.delete(acc);
-          updateAccountSummary();
-        });
-
-        const span = document.createElement("span");
-        span.textContent = acc;
-
-        label.appendChild(cb);
-        label.appendChild(span);
-        accountGrid.appendChild(label);
-      });
-
-      updateAccountSummary();
-    }
-
-    function badgeClass(status) {
-      if (status === "running") return "badge badge-running";
-      if (status === "succeeded") return "badge badge-succeeded";
-      if (status === "failed" || status === "cancelled") return "badge badge-failed";
-      return "badge badge-pending";
-    }
-
-    function renderTasks(tasks) {
-      tasksList.innerHTML = "";
-      if (!Array.isArray(tasks) || tasks.length === 0) {
-        tasksList.innerHTML = '<div class="empty-hint">Henüz gönderilmiş emir yok.</div>';
-        return;
-      }
-
-      tasks.forEach((t) => {
-        const row = document.createElement("div");
-        row.className = "task-row";
-
-        const main = document.createElement("div");
-        main.className = "task-main";
-
-        const badge = document.createElement("span");
-        badge.className = badgeClass(t.status);
-        badge.textContent = t.status || "pending";
-
-        const title = document.createElement("strong");
-        const sideLabel = t.side === "defender" ? "Defender" : "Attacker";
-        const frontLabel = t.front === "air" ? "Air" : "Ground";
-        const energyLabel = t.energyMode === "max" ? "Max Enerji" : "Tüm Enerji";
-        title.textContent = `#${t.battleId} · ${t.account || "Tümü"} · ${sideLabel} / ${frontLabel} · ${energyLabel}`;
-
-        const boostersText = Array.isArray(t.boosters) && t.boosters.length > 0
-          ? `Booster: ${t.boosters.join(", ")}`
-          : "Booster: Yok";
-
-        const msg = document.createElement("span");
-        msg.className = "task-meta";
-        msg.textContent = `${boostersText} — ${t.message || ""}`;
-
-        main.appendChild(badge);
-        main.appendChild(title);
-        main.appendChild(msg);
-
-        const actions = document.createElement("div");
-        actions.style.display = "flex";
-        actions.style.gap = "6px";
-
-        if (t.status === "pending" || t.status === "running") {
-          const cancelBtn = document.createElement("button");
-          cancelBtn.type = "button";
-          cancelBtn.className = "btn-danger-sm";
-          cancelBtn.textContent = "İptal";
-          cancelBtn.addEventListener("click", async () => {
-            await fetch(`/api/tasks/${t.id}/cancel`, { method: "POST" });
-            fetchTasks();
-          });
-          actions.appendChild(cancelBtn);
-        }
-
-        row.appendChild(main);
-        row.appendChild(actions);
-        tasksList.appendChild(row);
-      });
-    }
-
-    async function fetchTasks() {
-      try {
-        const res = await fetch("/api/tasks");
-        if (!res.ok) return;
-        const data = await res.json();
-        renderTasks(data.tasks || []);
-      } catch (_) {}
-    }
-
-    frontSelect.addEventListener("change", () => {
-      setFrontAndTab(frontSelect.value, false);
-    });
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        setFrontAndTab(btn.dataset.tab, true);
+        modeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
       });
     });
 
-    selectAllAccounts.addEventListener("change", () => {
-      selectedAccounts.clear();
-      if (selectAllAccounts.checked) {
-        ACCOUNTS.forEach((acc) => selectedAccounts.add(acc));
-      }
-      renderAccounts();
+    const accountCheckboxes = [...document.querySelectorAll("#accountsList input[type='checkbox']")];
+    const selectAllCheckbox = document.getElementById("selectAllAccounts");
+    const selectedCountLabel = document.getElementById("selectedCountLabel");
+
+    function updateAccountCount() {
+      const checkedCount = accountCheckboxes.filter((cb) => cb.checked).length;
+      selectedCountLabel.textContent = `${checkedCount} / ${accountCheckboxes.length} seçili`;
+      selectAllCheckbox.checked = checkedCount === accountCheckboxes.length;
+    }
+
+    selectAllCheckbox.addEventListener("change", () => {
+      accountCheckboxes.forEach((cb) => {
+        cb.checked = selectAllCheckbox.checked;
+      });
+      updateAccountCount();
     });
 
-    sendOrderBtn.addEventListener("click", async () => {
-      const battleUrl = document.getElementById("battleUrl").value.trim();
-      const side = document.getElementById("sideSelect").value;
-      const front = frontSelect.value;
-      const energyMode = document.getElementById("energySelect").value;
-      const account = Array.from(selectedAccounts).join(", ");
-      const boosters = getSelectedBoostersForFront(front);
-
-      if (!battleUrl) {
-        statusMsg.textContent = "Lütfen savaş linki veya ID girin.";
-        return;
-      }
-
-      statusMsg.textContent = "Gönderiliyor...";
-      try {
-        const res = await fetch("/api/tasks", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            battleUrl,
-            side,
-            front,
-            energyMode,
-            boosters,
-            account
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          statusMsg.textContent = data.error || "Emir gönderilemedi.";
-          return;
-        }
-        statusMsg.textContent = `Emir kuyruğa eklendi (${data.count || 1} görev).`;
-        fetchTasks();
-      } catch (err) {
-        statusMsg.textContent = "Bağlantı hatası oluştu.";
-      }
-    });
-
-    refreshTasksBtn.addEventListener("click", fetchTasks);
-    clearHistoryBtn.addEventListener("click", async () => {
-      await fetch("/api/tasks/clear-history", { method: "POST" });
-      fetchTasks();
-    });
-
-    setFrontAndTab(frontSelect.value, true);
-    renderAccounts();
-    fetchTasks();
-    setInterval(fetchTasks, 3000);
+    accountCheckboxes.forEach((cb) => cb.addEventListener("change", updateAccountCount));
+    updateAccountCount();
   </script>
 </body>
 </html>
