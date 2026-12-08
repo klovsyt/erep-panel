@@ -9,27 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #eef2f7;
+      --bg-page: #e8eef9;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-muted: #f1f5f9;
+      --bg-subtle: #f8faff;
+      --bg-muted: #eef2ff;
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
-      --border-color: #dbe3ee;
-      --border-strong: #cbd5e1;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --accent-border: #93c5fd;
-      --success-bg: #ecfdf5;
-      --success-text: #065f46;
-      --success-border: #a7f3d0;
-      --shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --radius-lg: 16px;
+      --border-color: #dbe4f3;
+      --border-strong: #c4d1e6;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --violet: #4f46e5;
+      --cyan: #0891b2;
+      --emerald-bg: #d1fae5;
+      --emerald-text: #065f46;
+      --emerald-border: #6ee7b7;
+      --shadow-card: 0 14px 34px -12px rgba(30, 41, 59, 0.16), 0 3px 8px rgba(37, 99, 235, 0.06);
+      --radius-lg: 14px;
       --radius-md: 10px;
-      --radius-sm: 8px;
+      --radius-sm: 7px;
     }
 
     * {
@@ -38,19 +37,21 @@
 
     body {
       margin: 0;
-      padding: 28px 16px 48px;
+      padding: 20px 14px 36px;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
       background:
-        radial-gradient(circle at top right, rgba(37, 99, 235, 0.07), transparent 42%),
-        radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.05), transparent 45%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.2), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.12), transparent 45%),
         var(--bg-page);
       color: var(--text-primary);
-      line-height: 1.5;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
 
     .panel-container {
-      max-width: 1040px;
+      max-width: 1020px;
       margin: 0 auto;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -60,98 +61,94 @@
     }
 
     .panel-header {
-      padding: 22px 28px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      padding: 16px 24px;
+      background: linear-gradient(120deg, #1d4ed8 0%, #4338ca 55%, #0284c7 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .panel-header h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.22rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.015em;
     }
 
     .panel-header .badge {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
     }
 
     .panel-body {
-      padding: 26px 28px 30px;
+      padding: 20px 24px 24px;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px 22px;
-      margin-bottom: 18px;
+      gap: 14px 18px;
+      margin-bottom: 14px;
     }
 
     .field-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     label.field-label {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-primary);
     }
 
     input[type="text"],
-    input[type="url"],
     select {
       width: 100%;
-      height: 42px;
-      padding: 0 12px;
+      height: 36px;
+      padding: 0 10px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.82rem;
       color: var(--text-primary);
       background: var(--bg-subtle);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-sm);
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     input[type="text"]:hover,
-    input[type="url"]:hover,
     select:hover {
       background: #ffffff;
-      border-color: #94a3b8;
+      border-color: #60a5fa;
     }
 
     input[type="text"]:focus,
-    input[type="url"]:focus,
     select:focus {
       outline: none;
       background: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
     }
 
     .field-hint {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .section-box {
-      margin-top: 22px;
-      padding: 18px 20px;
-      background: var(--bg-subtle);
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #f8faff 0%, #f3f6fd 100%);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
     }
@@ -160,60 +157,69 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .section-title {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: #1e293b;
     }
 
     .section-meta {
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--violet);
+      background: #e0e7ff;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
     .mode-switch {
       display: inline-flex;
-      background: var(--bg-muted);
-      padding: 3px;
+      background: #e2e8f0;
+      padding: 2px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
+      border: 1px solid #cbd5e1;
     }
 
     .mode-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
+      color: #334155;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 6px;
+      padding: 5px 12px;
+      border-radius: 5px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .mode-btn.active {
-      background: var(--accent);
+    .mode-btn.active[data-mode="ground"] {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .mode-btn.active[data-mode="air"] {
+      background: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(8, 145, 178, 0.3);
     }
 
     .booster-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px 16px;
+      gap: 11px 14px;
     }
 
     .section-footer-note {
-      margin-top: 12px;
-      font-size: 0.78rem;
+      margin: 10px 0 0;
+      font-size: 0.72rem;
       color: var(--text-muted);
     }
 
@@ -221,73 +227,79 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
       border-bottom: 1px solid var(--border-color);
     }
 
     .accounts-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px 14px;
+      gap: 8px 10px;
     }
 
     .account-item {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 9px 12px;
+      gap: 7px;
+      padding: 7px 10px;
       background: #ffffff;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 500;
       color: var(--text-primary);
       cursor: pointer;
       user-select: none;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
 
     .account-item:hover {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .account-item:has(input:checked) {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
     }
 
     .account-item input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
+      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
       margin: 0;
       cursor: pointer;
     }
 
     .submit-row {
-      margin-top: 22px;
+      margin-top: 18px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .btn-primary {
-      height: 42px;
-      padding: 0 22px;
+      height: 36px;
+      padding: 0 18px;
       border: none;
       border-radius: var(--radius-sm);
-      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .btn-primary:hover {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.32);
+      filter: brightness(1.06);
     }
 
     .btn-primary:active {
@@ -297,19 +309,18 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
     }
 
     .orders-section {
-      margin-top: 30px;
-      padding-top: 22px;
+      margin-top: 22px;
+      padding-top: 16px;
       border-top: 1px solid var(--border-color);
     }
 
@@ -317,36 +328,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     .orders-header h2 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .btn-secondary {
-      height: 36px;
-      padding: 0 14px;
+      height: 31px;
+      padding: 0 12px;
       background: #ffffff;
-      color: var(--text-secondary);
+      color: #334155;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
 
     .btn-secondary:hover {
-      color: var(--text-primary);
-      background: var(--bg-muted);
-      border-color: #94a3b8;
+      color: var(--primary);
+      background: #eff6ff;
+      border-color: #93c5fd;
     }
 
     @media (max-width: 860px) {
@@ -358,7 +369,7 @@
 
     @media (max-width: 640px) {
       .panel-body {
-        padding: 20px 16px 24px;
+        padding: 16px 14px 20px;
       }
       .grid-2,
       .booster-grid,
@@ -372,7 +383,7 @@
   <main class="panel-container">
     <header class="panel-header">
       <h1>Savaş Emri Paneli</h1>
-      <span class="badge">Komuta Merkezi</span>
+      <span class="badge">Canlı Komuta Görünümü</span>
     </header>
 
     <div class="panel-body">
@@ -423,51 +434,37 @@
         <div class="booster-grid">
           <div class="field-group">
             <label class="field-label" for="boosterCatchup">Hayalet yükseltici</label>
-            <select id="boosterCatchup">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterCatchup"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterDamage">Hasar</label>
-            <select id="boosterDamage">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterDamage"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterSpeed">Hız</label>
-            <select id="boosterSpeed">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterSpeed"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterDeploy">Deploy Size</label>
-            <select id="boosterDeploy">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterDeploy"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterInfluence">Etki / Influence</label>
-            <select id="boosterInfluence">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterInfluence"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterRank">Rank Puanı</label>
-            <select id="boosterRank">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterRank"></select>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="boosterPrestige">Prestige Points</label>
-            <select id="boosterPrestige">
-              <option value="">Seçilmedi</option>
-            </select>
+            <select id="boosterPrestige"></select>
           </div>
         </div>
 
@@ -519,13 +516,108 @@
   </main>
 
   <script>
+    const BOOSTER_OPTIONS = {
+      ground: {
+        boosterCatchup: ["Catchup (1MIN +30%)"],
+        boosterDamage: [
+          "Hasar (24H +50%)",
+          "Hasar (8H +50%)",
+          "Hasar (2H +50%)",
+          "Hasar (24H +100%)",
+          "Hasar (2H +100%)",
+          "Hasar (10MIN +20%)",
+          "Hasar (10MIN +50%)",
+          "Hasar (10MIN +100%)",
+          "Hasar (10MIN +150%)",
+          "Hasar (10MIN +200%)"
+        ],
+        boosterSpeed: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"],
+        boosterDeploy: [
+          "Deploy Size (10MIN +100%)",
+          "Deploy Size (20MIN +200%)",
+          "Deploy Size (10MIN +200%)",
+          "Deploy Size (10MIN +500%)"
+        ],
+        boosterInfluence: [
+          "Etki / Influence (10MIN +10%)",
+          "Etki / Influence (20MIN +20%)",
+          "Etki / Influence (10MIN +20%)",
+          "Etki / Influence (10MIN +30%)"
+        ],
+        boosterRank: [
+          "Rank Puanı (10MIN +10%)",
+          "Rank Puanı (20MIN +20%)",
+          "Rank Puanı (10MIN +20%)",
+          "Rank Puanı (10MIN +30%)"
+        ],
+        boosterPrestige: ["Prestige Points (10MIN +1)"]
+      },
+      air: {
+        boosterCatchup: ["Catchup (1MIN +30%)"],
+        boosterDamage: [
+          "Hasar (24H +50%)",
+          "Hasar (8H +50%)",
+          "Hasar (2H +50%)",
+          "Hasar (24H +100%)",
+          "Hasar (2H +100%)",
+          "Hasar (10MIN +20%)",
+          "Hasar (10MIN +50%)",
+          "Hasar (10MIN +100%)",
+          "Hasar (10MIN +150%)",
+          "Hasar (10MIN +200%)"
+        ],
+        boosterSpeed: ["Hız (3MIN +x2)", "Hız (10MIN +x5)"],
+        boosterDeploy: [
+          "Deploy Size (10MIN +100%)",
+          "Deploy Size (20MIN +200%)",
+          "Deploy Size (10MIN +200%)",
+          "Deploy Size (10MIN +500%)"
+        ],
+        boosterInfluence: [
+          "Etki / Influence (10MIN +10%)",
+          "Etki / Influence (20MIN +20%)",
+          "Etki / Influence (10MIN +20%)",
+          "Etki / Influence (10MIN +30%)"
+        ],
+        boosterRank: [
+          "Rank Puanı (10MIN +10%)",
+          "Rank Puanı (20MIN +20%)",
+          "Rank Puanı (10MIN +20%)",
+          "Rank Puanı (10MIN +30%)"
+        ],
+        boosterPrestige: ["Prestige Points (10MIN +1)"]
+      }
+    };
+
+    function populateBoosters(mode = "ground") {
+      const sets = BOOSTER_OPTIONS[mode] || BOOSTER_OPTIONS.ground;
+      Object.entries(sets).forEach(([selectId, items]) => {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Seçilmedi</option>';
+        items.forEach((label) => {
+          const opt = document.createElement("option");
+          opt.value = label;
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+        if (items.includes(prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
     const modeButtons = document.querySelectorAll(".mode-btn");
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         modeButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
+        populateBoosters(btn.dataset.mode);
       });
     });
+
+    populateBoosters("ground");
 
     const accountCheckboxes = [...document.querySelectorAll("#accountsList input[type='checkbox']")];
     const selectAllCheckbox = document.getElementById("selectAllAccounts");
