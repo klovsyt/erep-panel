@@ -430,4 +430,44 @@
 
     sendOrderBtn.addEventListener("click", async () => {
       const battleUrl = document.getElementById("battleUrl").value.trim();
-      const side = document.getElementById("side
+      const side = document.getElementById("sideSelect").value;
+      const front = document.getElementById("frontSelect").value;
+      const energyMode = document.getElementById("energySelect").value;
+      const account = Array.from(selectedAccounts).join(", ");
+      const boosters = Array.from(selectedBoosters);
+
+      if (!battleUrl) {
+        statusMsg.textContent = "Lütfen savaş linki veya ID girin.";
+        return;
+      }
+
+      statusMsg.textContent = "Gönderiliyor...";
+      try {
+        const res = await fetch("/api/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            battleUrl,
+            side,
+            front,
+            energyMode,
+            boosters,
+            account
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusMsg.textContent = data.error || "Emir gönderilemedi.";
+          return;
+        }
+        statusMsg.textContent = `Emir kuyruğa eklendi (${data.count || 1} görev).`;
+      } catch (err) {
+        statusMsg.textContent = "Bağlantı hatası oluştu.";
+      }
+    });
+
+    renderBoosters();
+    renderAccounts();
+  </script>
+</body>
+</html>
