@@ -140,6 +140,7 @@
       background-color: #f9fafb;
       border-radius: 8px;
       padding: 16px;
+      min-height: 60px;
     }
 
     .grid-3 {
@@ -161,6 +162,14 @@
       font-size: 13px;
       color: #1f2937;
       cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .accounts-topbar {
@@ -317,32 +326,46 @@
   </div>
 
   <script>
+    const BOOSTER_ITEMS = [
+      "Catchup (1MIN +30%)",
+      "Hasar (24H +50%)",
+      "Hasar (8H +50%)",
+      "Hasar (2H +50%)",
+      "Hasar (24H +100%)",
+      "Hasar (2H +100%)",
+      "Hasar (10MIN +100%)",
+      "Hasar (10MIN +150%)",
+      "Hasar (10MIN +200%)",
+      "Hız (3MIN +x2)",
+      "Hız (10MIN +x5)",
+      "Prestige Points (10MIN +1)",
+      "Deploy Size (10MIN +100%)",
+      "Deploy Size (20MIN +200%)",
+      "Deploy Size (10MIN +200%)",
+      "Deploy Size (10MIN +500%)",
+      "Etki / Influence (10MIN +10%)",
+      "Etki / Influence (10MIN +20%)",
+      "Etki / Influence (10MIN +30%)",
+      "Rank Puanı (10MIN +10%)",
+      "Rank Puanı (10MIN +20%)",
+      "Rank Puanı (10MIN +30%)"
+    ];
+
     const BOOSTERS = {
-      ground: [
-        "Catchup (1MIN +30%)", "Hasar (24H +50%)", "Hasar (8H +50%)",
-        "Hasar (2H +50%)", "Hasar (24H +100%)", "Hasar (2H +100%)",
-        "Hasar (10MIN +100%)", "Hasar (10MIN +150%)", "Hasar (10MIN +200%)",
-        "Hız (3MIN +x2)", "Hız (10MIN +x5)", "Prestige Points (10MIN +1)",
-        "Deploy Size (10MIN +100%)", "Deploy Size (20MIN +200%)", "Deploy Size (10MIN +200%)",
-        "Deploy Size (10MIN +500%)", "Etki / Influence (10MIN +10%)", "Etki / Influence (10MIN +20%)",
-        "Etki / Influence (10MIN +30%)", "Rank Puanı (10MIN +10%)", "Rank Puanı (10MIN +20%)",
-        "Rank Puanı (10MIN +30%)"
-      ],
-      air: [
-        "Catchup (1MIN +30%)", "Hasar (24H +50%)", "Hasar (8H +50%)",
-        "Hasar (2H +50%)", "Hasar (24H +100%)", "Hasar (2H +100%)",
-        "Hasar (10MIN +100%)", "Hasar (10MIN +150%)", "Hasar (10MIN +200%)",
-        "Hız (3MIN +x2)", "Hız (10MIN +x5)", "Prestige Points (10MIN +1)",
-        "Deploy Size (10MIN +100%)", "Deploy Size (20MIN +200%)", "Deploy Size (10MIN +200%)",
-        "Deploy Size (10MIN +500%)", "Etki / Influence (10MIN +10%)", "Etki / Influence (10MIN +20%)",
-        "Etki / Influence (10MIN +30%)", "Rank Puanı (10MIN +10%)", "Rank Puanı (10MIN +20%)",
-        "Rank Puanı (10MIN +30%)"
-      ]
+      ground: BOOSTER_ITEMS,
+      air: BOOSTER_ITEMS
     };
 
     const ACCOUNTS = [
-      "Mamado", "Yedek Subay", "Tifonus", "Agabelle",
-      "Muygunol", "Carter", "Asfaloth", "Serhat", "Lorekoviç"
+      "Mamado",
+      "Yedek Subay",
+      "Tifonus",
+      "Agabelle",
+      "Muygunol",
+      "Carter",
+      "Asfaloth",
+      "Serhat",
+      "Lorekoviç"
     ];
 
     let activeBoosterTab = "ground";
@@ -359,6 +382,7 @@
     function renderBoosters() {
       boosterGrid.innerHTML = "";
       const list = BOOSTERS[activeBoosterTab] || [];
+
       list.forEach((name, idx) => {
         const key = `${activeBoosterTab}:${idx}:${name}`;
         const label = document.createElement("label");
@@ -383,11 +407,12 @@
 
     function updateAccountSummary() {
       selectedAccountCount.textContent = `${selectedAccounts.size} / ${ACCOUNTS.length} seçili`;
-      selectAllAccounts.checked = selectedAccounts.size === ACCOUNTS.length && ACCOUNTS.length > 0;
+      selectAllAccounts.checked = ACCOUNTS.length > 0 && selectedAccounts.size === ACCOUNTS.length;
     }
 
     function renderAccounts() {
       accountGrid.innerHTML = "";
+
       ACCOUNTS.forEach((acc) => {
         const label = document.createElement("label");
         label.className = "checkbox-item";
@@ -408,6 +433,7 @@
         label.appendChild(span);
         accountGrid.appendChild(label);
       });
+
       updateAccountSummary();
     }
 
