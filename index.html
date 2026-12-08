@@ -18,7 +18,7 @@
     }
 
     .panel-container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 10px;
@@ -53,11 +53,7 @@
       margin-bottom: 18px;
     }
 
-    .link-col {
-      flex: 1 1 50%;
-      min-width: 0;
-    }
-
+    .link-col,
     .side-col {
       flex: 1 1 50%;
       min-width: 0;
@@ -143,16 +139,37 @@
       min-height: 60px;
     }
 
+    .booster-dropdowns-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .booster-slot {
+      min-width: 0;
+    }
+
+    .booster-slot-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .booster-slot select {
+      height: 36px;
+      font-size: 13px;
+      padding: 6px 10px;
+    }
+
     .empty-hint {
       font-size: 13px;
       color: #6b7280;
       font-style: italic;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px 18px;
     }
 
     .grid-4 {
@@ -230,6 +247,12 @@
       color: #374151;
     }
 
+    @media (max-width: 900px) {
+      .booster-dropdowns-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 768px) {
       .top-row,
       .front-energy-row {
@@ -240,11 +263,9 @@
         max-width: 100%;
         width: 100%;
       }
-      .grid-3 {
-        grid-template-columns: 1fr;
-      }
+      .booster-dropdowns-row,
       .grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -305,9 +326,9 @@
       </div>
 
       <div class="box-card">
-        <div id="boosterGrid" class="grid-3"></div>
+        <div id="boosterGrid" class="booster-dropdowns-row"></div>
       </div>
-      <div class="help-text">Cephe veya Kara / Hava sekmesine göre ilgili booster listesini seçebilirsin.</div>
+      <div class="help-text">İstediğin kategorinin açılır menüsünden booster seçebilir veya boş bırakabilirsin.</div>
     </div>
 
     <!-- Hedef Hesap Etiketi -->
@@ -332,37 +353,79 @@
   </div>
 
   <script>
-    const GROUND_BOOSTERS = [
-      "Catchup (1MIN +30%)",
-      "Hasar (24H +50%)",
-      "Hasar (8H +50%)",
-      "Hasar (2H +50%)",
-      "Hasar (24H +100%)",
-      "Hasar (2H +100%)",
-      "Hasar (10MIN +100%)",
-      "Hasar (10MIN +150%)",
-      "Hasar (10MIN +200%)",
-      "Hız (3MIN +x2)",
-      "Hız (10MIN +x5)",
-      "Prestige Points (10MIN +1)",
-      "Deploy Size (10MIN +100%)",
-      "Deploy Size (20MIN +200%)",
-      "Deploy Size (10MIN +200%)",
-      "Deploy Size (10MIN +500%)",
-      "Etki / Influence (10MIN +10%)",
-      "Etki / Influence (10MIN +20%)",
-      "Etki / Influence (10MIN +30%)",
-      "Rank Puanı (10MIN +10%)",
-      "Rank Puanı (10MIN +20%)",
-      "Rank Puanı (10MIN +30%)"
+    const GROUND_BOOSTER_CATEGORIES = [
+      {
+        id: "ghost",
+        label: "Hayalet yükseltici",
+        options: [
+          "Catchup (1MIN +30%)"
+        ]
+      },
+      {
+        id: "damage",
+        label: "Hasar",
+        options: [
+          "Hasar (24H +50%)",
+          "Hasar (8H +50%)",
+          "Hasar (2H +50%)",
+          "Hasar (24H +100%)",
+          "Hasar (2H +100%)",
+          "Hasar (10MIN +100%)",
+          "Hasar (10MIN +150%)",
+          "Hasar (10MIN +200%)"
+        ]
+      },
+      {
+        id: "speed",
+        label: "Hız",
+        options: [
+          "Hız (3MIN +x2)",
+          "Hız (10MIN +x5)"
+        ]
+      },
+      {
+        id: "deploy",
+        label: "Deploy Size",
+        options: [
+          "Deploy Size (10MIN +100%)",
+          "Deploy Size (20MIN +200%)",
+          "Deploy Size (10MIN +200%)",
+          "Deploy Size (10MIN +500%)"
+        ]
+      },
+      {
+        id: "influence",
+        label: "Etki / Influence",
+        options: [
+          "Etki / Influence (10MIN +10%)",
+          "Etki / Influence (10MIN +20%)",
+          "Etki / Influence (10MIN +30%)"
+        ]
+      },
+      {
+        id: "rank",
+        label: "Rank Puanı",
+        options: [
+          "Rank Puanı (10MIN +10%)",
+          "Rank Puanı (10MIN +20%)",
+          "Rank Puanı (10MIN +30%)"
+        ]
+      },
+      {
+        id: "prestige",
+        label: "Prestige Points",
+        options: [
+          "Prestige Points (10MIN +1)"
+        ]
+      }
     ];
 
-    // Air booster listesi ayrıca eklenecek
-    const AIR_BOOSTERS = [];
+    // Air booster kategorileri ayrıca eklenecek
+    const AIR_BOOSTER_CATEGORIES = [];
 
-    const BOOSTERS = {
-      ground: GROUND_BOOSTERS,
-      air: AIR_BOOSTERS
+    const BOOSTER_CATEGORIES_BY_FRONT = {
+      ground: GROUND_BOOSTER_CATEGORIES,
+      air: AIR_BOOSTER_CATEGORIES
     };
 
     const ACCOUNTS = [
@@ -378,7 +441,10 @@
     ];
 
     let activeBoosterTab = "ground";
-    const selectedBoosters = new Set();
+    const selectedBoostersByFront = {
+      ground: {},
+      air: {}
+    };
     const selectedAccounts = new Set();
 
     const frontSelect = document.getElementById("frontSelect");
@@ -406,38 +472,64 @@
 
     function renderBoosters() {
       boosterGrid.innerHTML = "";
-      const list = BOOSTERS[activeBoosterTab] || [];
+      const categories = BOOSTER_CATEGORIES_BY_FRONT[activeBoosterTab] || [];
 
-      if (list.length === 0) {
+      if (categories.length === 0) {
         boosterGrid.className = "";
         const empty = document.createElement("div");
         empty.className = "empty-hint";
-        empty.textContent = "Air booster listesi henüz tanımlanmadı.";
+        empty.textContent = "Air booster kategorileri henüz tanımlanmadı.";
         boosterGrid.appendChild(empty);
         return;
       }
 
-      boosterGrid.className = "grid-3";
-      list.forEach((name, idx) => {
-        const key = `${activeBoosterTab}:${idx}:${name}`;
-        const label = document.createElement("label");
-        label.className = "checkbox-item";
+      boosterGrid.className = "booster-dropdowns-row";
+      const savedMap = selectedBoostersByFront[activeBoosterTab] || {};
 
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = selectedBoosters.has(key);
-        cb.addEventListener("change", () => {
-          if (cb.checked) selectedBoosters.add(key);
-          else selectedBoosters.delete(key);
+      categories.forEach((cat) => {
+        const slot = document.createElement("div");
+        slot.className = "booster-slot";
+
+        const lbl = document.createElement("label");
+        lbl.className = "booster-slot-label";
+        lbl.htmlFor = `booster_${activeBoosterTab}_${cat.id}`;
+        lbl.textContent = cat.label;
+
+        const sel = document.createElement("select");
+        sel.id = `booster_${activeBoosterTab}_${cat.id}`;
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "Seçilmedi";
+        sel.appendChild(defaultOpt);
+
+        cat.options.forEach((optText) => {
+          const opt = document.createElement("option");
+          opt.value = optText;
+          opt.textContent = optText;
+          if (savedMap[cat.id] === optText) {
+            opt.selected = true;
+          }
+          sel.appendChild(opt);
         });
 
-        const span = document.createElement("span");
-        span.textContent = name;
+        sel.addEventListener("change", () => {
+          if (sel.value) {
+            selectedBoostersByFront[activeBoosterTab][cat.id] = sel.value;
+          } else {
+            delete selectedBoostersByFront[activeBoosterTab][cat.id];
+          }
+        });
 
-        label.appendChild(cb);
-        label.appendChild(span);
-        boosterGrid.appendChild(label);
+        slot.appendChild(lbl);
+        slot.appendChild(sel);
+        boosterGrid.appendChild(slot);
       });
+    }
+
+    function getSelectedBoostersForFront(frontMode) {
+      const map = selectedBoostersByFront[frontMode] || {};
+      return Object.values(map).filter(Boolean);
     }
 
     function updateAccountSummary() {
@@ -496,7 +588,7 @@
       const front = frontSelect.value;
       const energyMode = document.getElementById("energySelect").value;
       const account = Array.from(selectedAccounts).join(", ");
-      const boosters = Array.from(selectedBoosters);
+      const boosters = getSelectedBoostersForFront(front);
 
       if (!battleUrl) {
         statusMsg.textContent = "Lütfen savaş linki veya ID girin.";
